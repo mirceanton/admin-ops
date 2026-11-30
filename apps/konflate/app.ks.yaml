@@ -6,7 +6,7 @@ metadata:
   name: konflate
 spec:
   interval: 10m
-  prune: true
+  prune: false
   wait: true
   targetNamespace: konflate
 
