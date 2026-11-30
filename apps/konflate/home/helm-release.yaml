@@ -13,7 +13,7 @@ spec:
   values:
     config:
       repo: github://mirceanton/home-ops
-      clusterPath: kubernetes/clusters/home/apps
+      clusterPath: apps
       appClientId: "900136"
       logFormat: json
       statusChecks: true
