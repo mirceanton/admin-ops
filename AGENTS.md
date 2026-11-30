@@ -11,7 +11,7 @@ This repository manages the utils cluster.
 - `apps/`: Flux resources and applications.
 - `bootstrap/`: Cluster bootstrap Helmfile.
 - `components/`: Reusable Kustomize components; check their assumptions before using them.
-- `talos/clusters/utils/`: Talos configuration.
+- `talos/`: Talos configuration.
 - `.scripts/` and `.taskfiles/`: Operational scripts and tasks.
 
 Run `task lint:check` before submitting changes.
