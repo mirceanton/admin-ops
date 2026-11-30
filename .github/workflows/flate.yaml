@@ -3,6 +3,12 @@ name: Flate
 permissions: { contents: read }
 
 on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to refresh
+        required: true
+        type: string
   pull_request:
     types: [opened, synchronize, reopened]
     branches: ["main"]
@@ -31,7 +37,7 @@ jobs:
 
       - name: Refresh PR render
         env:
-          PR_NUMBER: ${{ github.event.number }}
+          PR_NUMBER: ${{ inputs.pr_number || github.event.number }}
         run: |
           curl -sf -X POST \
             -H "Authorization: Bearer ${KONFLATE_PUSH_TOKEN}" \
