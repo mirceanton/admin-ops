@@ -8,3 +8,5 @@ resources:
   - ./namespace.yaml
   - ./kube-prometheus-stack
   - ./grafana
+  - ./mikrotik-exporter
+  - ./truenas
