@@ -1,0 +1,12 @@
+---
+creation_rules:
+  - path_regex: talos/.*(talsecret|talenv)(\.sops)?\.yaml
+    encrypted_regex: ".*"
+    key_groups:
+      - age:
+          - age1d7fjm42t7d8r9g4glua85tkrf4txswk2hnc8s4pgr8nyupnenfhqmegklw
+  - path_regex: apps/.*\.secret(\.sops)?\.yaml
+    encrypted_regex: '^(data|stringData)$'
+    key_groups:
+      - age:
+          - age19ep6fj2v2j3yd8zj3lg2e8k2f948hn0xqfn0hxtv45ru3t6kjsys5ap70n

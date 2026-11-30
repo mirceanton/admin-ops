@@ -1,0 +1,44 @@
+[env]
+SOPS_AGE_KEY_FILE = '{{config_root}}/age.key'
+
+[tools]
+# Runtimes
+node = "latest"
+uv = "latest"
+
+# Kubectl + Tools + Plugins
+"aqua:kubectl" = "1.37.3"
+"github:mirceanton/kubectl-switch" = "latest"
+"github:josegonzalez/kubectl-eso" = "latest"
+"github:cloudnative-pg/cloudnative-pg" = "latest"
+"aqua:kustomize" = "latest"
+sofka = "latest"
+
+# Flux Tools
+"aqua:fluxcd/flux2" = "2.10.1"
+"github:home-operations/flate" = "latest"
+
+# Helm + Plugins
+"aqua:helm" = "latest"
+helmfile = "latest"
+
+# Talos Stuff
+"aqua:talosctl" = "1.14.7"
+"github:mirceanton/talstomize" = "v1.0.4"
+"github:mirceanton/talswitcher" = "latest"
+
+# Misc Tools
+task = "latest"
+sops = "latest"
+age = "latest"
+direnv = "latest"
+yq = "latest"
+
+# Linters
+actionlint = "latest"
+shellcheck = "latest"
+"npm:prettier" = "latest"
+
+[settings]
+# Hold back freshly published tool releases (supply-chain protection).
+minimum_release_age = "3d"
