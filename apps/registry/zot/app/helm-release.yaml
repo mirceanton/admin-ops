@@ -1,0 +1,73 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: zot
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: zot
+  values:
+    global:
+      createDefaultServiceAccount: false
+    controllers:
+      zot:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/project-zot/zot
+              tag: v2.1.23
+            args: [serve, /etc/zot/config.yaml]
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /v2/, port: 5000 }
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /v2/, port: 5000 }
+            resources:
+              requests: { cpu: 20m, memory: 128Mi }
+              limits: { memory: 1Gi }
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        controller: zot
+        ports:
+          http:
+            port: 5000
+    persistence:
+      data:
+        existingClaim: zot-cache
+        globalMounts:
+          - path: /var/lib/registry
+      config:
+        type: configMap
+        name: zot-config
+        globalMounts:
+          - path: /etc/zot
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
