@@ -64,11 +64,6 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: monitoring-system }
       ports:
         - { port: 9090, protocol: TCP }
-    - to:
-        - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: registry }
-      ports:
-        - { port: 5000, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? The dedicated registry gateway can reach xDS and the Zot backend only.

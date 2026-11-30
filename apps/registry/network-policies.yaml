@@ -22,11 +22,6 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: network-system }
           podSelector:
             matchLabels:
-              gateway.envoyproxy.io/owning-gateway-name: envoy-internal
-        - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: network-system }
-          podSelector:
-            matchLabels:
               gateway.envoyproxy.io/owning-gateway-name: envoy-registry
         - namespaceSelector:
             matchLabels: { kubernetes.io/metadata.name: monitoring-system }

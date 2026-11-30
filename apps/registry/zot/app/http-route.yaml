@@ -5,8 +5,9 @@ metadata:
   name: zot
 spec:
   parentRefs:
-    - name: envoy-internal
+    - name: envoy-registry
       namespace: network-system
+      sectionName: https
   hostnames: ["registry.admin.mirceanton.com"]
   rules:
     - matches:
