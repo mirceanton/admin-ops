@@ -8,3 +8,6 @@ resources:
   - ./namespace.yaml
   - ./network-policies.yaml
   - ./app.ks.yaml
+  - ./home.ks.yaml
+  - ./public.ks.yaml
+  - ./admin.ks.yaml

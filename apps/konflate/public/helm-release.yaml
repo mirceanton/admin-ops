@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: konflate
+  name: konflate-public
 spec:
   interval: 30m
   chartRef:
@@ -12,18 +12,19 @@ spec:
 
   values:
     config:
-      repo: github://mirceanton/home-ops
-      clusterPath: kubernetes/clusters/home/apps
+      repo: github://mirceanton/public-ops
+      clusterPath: apps
       appClientId: "900136"
       logFormat: json
       statusChecks: true
       prComments: true
       publicUrl: https://konflate.admin.mirceanton.com
+      basePath: /public
       extraEnv:
         - name: KONFLATE_PUSH_TOKEN
           valueFrom:
             secretKeyRef:
-              name: konflate-home-token
+              name: konflate-public-token
               key: password
 
     resources:
@@ -39,6 +40,10 @@ spec:
     httpRoute:
       enabled: true
       hostnames: ["konflate.admin.mirceanton.com"]
+      matches:
+        - path:
+            type: PathPrefix
+            value: /public
       parentRefs:
         - name: envoy-internal
           namespace: network-system

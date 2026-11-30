@@ -18,7 +18,8 @@ spec:
       logFormat: json
       statusChecks: true
       prComments: true
-      publicUrl: https://konflate-admin.admin.mirceanton.com
+      publicUrl: https://konflate.admin.mirceanton.com
+      basePath: /utils
       extraEnv:
         - name: KONFLATE_PUSH_TOKEN
           valueFrom:
@@ -38,7 +39,11 @@ spec:
 
     httpRoute:
       enabled: true
-      hostnames: ["konflate-admin.admin.mirceanton.com"]
+      hostnames: ["konflate.admin.mirceanton.com"]
+      matches:
+        - path:
+            type: PathPrefix
+            value: /utils
       parentRefs:
         - name: envoy-internal
           namespace: network-system
