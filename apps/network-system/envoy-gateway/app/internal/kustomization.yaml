@@ -8,3 +8,4 @@ resources:
   - ./gateway-class.yaml
   - ./gateway.yaml
   - ./gateway-op.yaml
+  - ./gateway-registry.yaml
