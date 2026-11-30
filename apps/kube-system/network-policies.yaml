@@ -48,6 +48,11 @@ spec:
       ports:
         - { port: 53, protocol: UDP }
         - { port: 53, protocol: TCP }
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring-system }
+      ports:
+        - { port: 9153, protocol: TCP }
   egress:
     - to:
         - ipBlock: { cidr: 10.0.20.10/32 }
