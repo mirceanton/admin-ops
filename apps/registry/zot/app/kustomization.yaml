@@ -6,6 +6,7 @@ resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
   - ./pvc.yaml
+  - ./auth.secret.sops.yaml
   - ./http-route.yaml
 
 configMapGenerator:

@@ -17,6 +17,7 @@ spec:
     namespace: flux-system
   postBuild:
     substitute: {}
+  decryption: { provider: sops }
   dependsOn:
     - name: openebs
       namespace: storage-system
