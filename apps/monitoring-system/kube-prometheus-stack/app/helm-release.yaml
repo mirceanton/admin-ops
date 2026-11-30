@@ -13,7 +13,29 @@ spec:
   values:
     crds: { enabled: true }
     cleanPrometheusOperatorObjectNames: true
-    alertmanager: { enabled: false }
+    alertmanager:
+      enabled: true
+      route:
+        main:
+          enabled: true
+          hostnames: ["alertmanager.admin.mirceanton.com"]
+          parentRefs:
+            - name: envoy-internal
+              namespace: network-system
+      alertmanagerSpec:
+        alertmanagerConfiguration: { name: alertmanager }
+        externalUrl: https://alertmanager.admin.mirceanton.com
+        replicas: 1
+        resources:
+          requests: { cpu: 20m, memory: 64Mi }
+          limits: { memory: 128Mi }
+        storage:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: openebs-zfs
+              resources:
+                requests:
+                  storage: 1Gi
     grafana: { enabled: false }
 
     prometheusOperator:

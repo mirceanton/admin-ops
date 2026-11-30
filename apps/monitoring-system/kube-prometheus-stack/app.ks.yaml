@@ -20,5 +20,7 @@ spec:
     substitute: {}
 
   dependsOn:
+    - name: external-secrets-operator-cluster-secret-store
+      namespace: security-system
     - name: openebs
       namespace: storage-system
