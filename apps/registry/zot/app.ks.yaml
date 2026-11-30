@@ -21,3 +21,4 @@ spec:
   dependsOn:
     - name: openebs
       namespace: storage-system
+    - name: zot-credentials

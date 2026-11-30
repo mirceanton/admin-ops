@@ -69,7 +69,7 @@ spec:
             readOnly: true
       auth:
         type: secret
-        name: zot-auth
+        name: zot-auth-generated
         globalMounts:
           - path: /etc/zot-auth
             readOnly: true
