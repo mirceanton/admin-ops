@@ -35,3 +35,4 @@ spec:
           oauth2:
             provider: OIDC
             issuerURL: https://keycloak.admin.mirceanton.com/realms/admin
+            scopes: ["openid", "profile", "email"]
