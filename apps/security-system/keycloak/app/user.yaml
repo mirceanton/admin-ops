@@ -10,6 +10,8 @@ spec:
     enabled: true
     email: mircea@mirceanton.com
     emailVerified: true
+    firstName: Mircea
+    lastName: Anton
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakUserCredential
