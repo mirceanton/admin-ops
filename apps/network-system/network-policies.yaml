@@ -108,6 +108,8 @@ spec:
       ports:
         - { port: 10443, protocol: TCP }
         - { port: 10443, protocol: UDP }
+    - from: [{ namespaceSelector: {} }]
+      ports: [{ port: 10443, protocol: TCP }]
   egress:
     - to:
         - podSelector:

@@ -86,6 +86,12 @@ spec:
   egress:
     - to: [{ ipBlock: { cidr: 10.0.20.20/32 } }]
       ports: [{ port: 443, protocol: TCP }]
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: network-system }
+          podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
+      ports: [{ port: 10443, protocol: TCP }]
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? The cache is only reachable from this namespace and from the Dragonfly operator.
