@@ -75,6 +75,18 @@ spec:
       ports:
         - { port: 8081, protocol: TCP }
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: renovate-operator-oidc
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/instance: renovate-operator }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ ipBlock: { cidr: 10.0.20.20/32 } }]
+      ports: [{ port: 443, protocol: TCP }]
+---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? The cache is only reachable from this namespace and from the Dragonfly operator.
 apiVersion: networking.k8s.io/v1

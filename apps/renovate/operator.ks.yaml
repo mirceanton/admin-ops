@@ -19,4 +19,5 @@ spec:
   postBuild:
     substitute: {}
 
-  dependsOn: []
+  dependsOn:
+    - { name: keycloak, namespace: security-system }

@@ -1,0 +1,20 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: renovate
+spec:
+  clusterRealmRef: { name: admin }
+  clientId: renovate
+  clientSecretRef:
+    create: true
+    name: renovate-oidc
+    clientIdKey: client-id
+    clientSecretKey: client-secret
+  definition:
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    redirectUris: ["https://renovate.admin.mirceanton.com/auth/callback"]

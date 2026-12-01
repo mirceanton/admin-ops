@@ -56,6 +56,17 @@ spec:
       level: info
       format: json
 
+    auth:
+      oidc:
+        enabled: true
+        issuerUrl: https://keycloak.admin.mirceanton.com/realms/admin
+        clientId: renovate
+        existingSecret: renovate-oidc
+        redirectScheme: https
+    authorization:
+      defaults:
+        adminUsers: ["mircea@mirceanton.com"]
+
     webhook: { enabled: false }
     route:
       enabled: true
