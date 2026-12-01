@@ -1,0 +1,16 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: flux-web
+spec:
+  clusterRealmRef: { name: admin }
+  clientId: flux-web
+  clientSecretRef: { create: true, name: flux-web-oidc, clientIdKey: client-id, clientSecretKey: client-secret }
+  definition:
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    redirectUris: ["https://flux.admin.mirceanton.com/oauth2/callback"]

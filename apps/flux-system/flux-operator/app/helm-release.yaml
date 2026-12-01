@@ -9,6 +9,14 @@ spec:
   chartRef:
     kind: OCIRepository
     name: flux-operator
+  valuesFrom:
+    - { kind: Secret, name: flux-web-oidc, valuesKey: client-id, targetPath: web.config.authentication.oauth2.clientID }
+    - {
+        kind: Secret,
+        name: flux-web-oidc,
+        valuesKey: client-secret,
+        targetPath: web.config.authentication.oauth2.clientSecret
+      }
 
   values:
     resources:
@@ -20,3 +28,10 @@ spec:
         memory: 1Gi
     web:
       networkPolicy: { create: false }
+      config:
+        baseURL: https://flux.admin.mirceanton.com
+        authentication:
+          type: OAuth2
+          oauth2:
+            provider: OIDC
+            issuerURL: https://keycloak.admin.mirceanton.com/realms/admin

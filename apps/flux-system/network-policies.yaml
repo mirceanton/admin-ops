@@ -55,6 +55,24 @@ spec:
       ports:
         - { port: 443, protocol: TCP }
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: flux-operator-oidc
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/instance: flux-operator }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ ipBlock: { cidr: 10.0.20.20/32 } }]
+      ports: [{ port: 443, protocol: TCP }]
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: network-system }
+          podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
+      ports: [{ port: 10443, protocol: TCP }]
+---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? The internal gateway can reach the Flux web UI.
 apiVersion: networking.k8s.io/v1
