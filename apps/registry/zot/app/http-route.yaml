@@ -11,6 +11,22 @@ spec:
   hostnames: ["registry.admin.mirceanton.com"]
   rules:
     - matches:
+        - path:
+            type: Exact
+            value: /v2/_zot/ext/search
+          method: POST
+        - path:
+            type: Exact
+            value: /zot/auth/login
+          method: POST
+        - path:
+            type: Exact
+            value: /zot/auth/logout
+          method: POST
+      backendRefs:
+        - name: zot
+          port: 5000
+    - matches:
         - method: GET
         - method: HEAD
       timeouts:
