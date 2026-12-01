@@ -155,6 +155,10 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: network-system }
           podSelector:
             matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: network-system }
+          podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-internal }
         - podSelector:
             matchLabels: { app.kubernetes.io/instance: keycloak-operator }
       ports: [{ port: 8080, protocol: TCP }]

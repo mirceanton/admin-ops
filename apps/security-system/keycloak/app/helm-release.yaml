@@ -11,6 +11,7 @@ spec:
     keycloak:
       existingSecret: keycloak-admin
       hostname: https://keycloak.admin.mirceanton.com
+      hostnameAdmin: https://keycloak-admin.admin.mirceanton.com
       hostnameStrict: true
       proxyHeaders: xforwarded
     database:
