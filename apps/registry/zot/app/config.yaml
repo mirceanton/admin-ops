@@ -26,6 +26,10 @@ http:
 log:
   level: info
 extensions:
+  ui:
+    enable: true
+  search:
+    enable: true
   metrics:
     enable: true
     prometheus:
