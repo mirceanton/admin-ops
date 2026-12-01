@@ -54,6 +54,12 @@ spec:
               control-plane: envoy-gateway
       ports:
         - { port: 18000, protocol: TCP }
+    - to: [{ ipBlock: { cidr: 10.0.20.20/32 } }]
+      ports: [{ port: 443, protocol: TCP }]
+    - to:
+        - podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
+      ports: [{ port: 10443, protocol: TCP }]
     - to:
         - namespaceSelector:
             matchLabels: { kubernetes.io/metadata.name: konflate }
