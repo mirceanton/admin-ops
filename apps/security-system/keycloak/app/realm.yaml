@@ -21,6 +21,20 @@ metadata:
 spec:
   clusterInstanceRef: { name: admin }
   realmName: admin
+  smtpSecretRef:
+    name: keycloak-smtp
+    namespace: security-system
+    userKey: username
+    passwordKey: password
   definition:
     realm: admin
     enabled: true
+    resetPasswordAllowed: true
+    smtpServer:
+      host: smtp.migadu.com
+      port: "587"
+      from: keycloak.bot@mirceanton.com
+      fromDisplayName: Admin Keycloak
+      auth: "true"
+      starttls: "true"
+      ssl: "false"
