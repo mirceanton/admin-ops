@@ -1,0 +1,26 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: ClusterKeycloakInstance
+metadata:
+  name: admin
+spec:
+  baseUrl: http://keycloak.security-system.svc.cluster.local:8080
+  realm: master
+  auth:
+    passwordGrant:
+      secretRef:
+        name: keycloak-admin
+        namespace: security-system
+        usernameKey: username
+        passwordKey: admin-password
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: ClusterKeycloakRealm
+metadata:
+  name: admin
+spec:
+  clusterInstanceRef: { name: admin }
+  realmName: admin
+  definition:
+    realm: admin
+    enabled: true

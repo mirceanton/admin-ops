@@ -1,0 +1,45 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUser
+metadata:
+  name: manton
+spec:
+  clusterRealmRef: { name: admin }
+  username: manton
+  definition:
+    enabled: true
+    email: mircea@mirceanton.com
+    emailVerified: true
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUserCredential
+metadata:
+  name: manton
+spec:
+  userRef: { name: manton }
+  userSecret:
+    create: true
+    secretName: keycloak-manton
+    usernameKey: username
+    passwordKey: password
+    emailKey: email
+    passwordPolicy: { length: 48, includeNumbers: true, includeSymbols: false }
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: keycloak-manton
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  updatePolicy: Replace
+  secretStoreRefs: [{ name: onepassword, kind: ClusterSecretStore }]
+  selector:
+    secret: { name: keycloak-manton }
+  data:
+    - match:
+        secretKey: username
+        remoteRef: { remoteKey: Keycloak Admin Realm - manton, property: username }
+    - match:
+        secretKey: password
+        remoteRef: { remoteKey: Keycloak Admin Realm - manton, property: password }

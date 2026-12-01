@@ -9,3 +9,5 @@ resources:
   - ./http-route.yaml
   - ./operator-oci-repository.yaml
   - ./operator-helm-release.yaml
+  - ./realm.yaml
+  - ./user.yaml
