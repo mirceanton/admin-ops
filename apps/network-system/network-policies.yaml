@@ -71,6 +71,13 @@ spec:
             matchLabels: { app.kubernetes.io/name: alertmanager }
       ports:
         - { port: 9093, protocol: TCP }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring-system }
+          podSelector:
+            matchLabels: { app: grafana }
+      ports:
+        - { port: 3000, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? The dedicated registry gateway can reach xDS and the Zot backend only.
