@@ -1,0 +1,13 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: keycloak-operator
+spec:
+  interval: 30m
+  chartRef: { kind: OCIRepository, name: keycloak-operator }
+  values:
+    crds: { install: true, keep: true }
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { memory: 512Mi }

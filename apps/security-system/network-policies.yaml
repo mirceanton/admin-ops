@@ -155,6 +155,8 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: network-system }
           podSelector:
             matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: keycloak-operator }
       ports: [{ port: 8080, protocol: TCP }]
   egress:
     - to:
@@ -191,3 +193,20 @@ spec:
         - podSelector:
             matchLabels: { cnpg.io/cluster: keycloak-postgres }
       ports: [{ port: 5432, protocol: TCP }]
+---
+#? The operator manages Keycloak through its service and watches the Kubernetes API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: keycloak-operator
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/instance: keycloak-operator }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ ipBlock: { cidr: 10.0.20.10/32 } }]
+      ports: [{ port: 6443, protocol: TCP }]
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: keycloak, app.kubernetes.io/name: keycloak }
+      ports: [{ port: 8080, protocol: TCP }]

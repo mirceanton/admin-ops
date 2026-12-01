@@ -7,3 +7,5 @@ resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
   - ./http-route.yaml
+  - ./operator-oci-repository.yaml
+  - ./operator-helm-release.yaml
