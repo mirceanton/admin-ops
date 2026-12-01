@@ -9,3 +9,4 @@ resources:
   - ./gateway.yaml
   - ./gateway-op.yaml
   - ./gateway-registry.yaml
+  - ./gateway-keycloak.yaml

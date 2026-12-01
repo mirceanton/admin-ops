@@ -1,0 +1,22 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: keycloak
+spec:
+  interval: 30m
+  chartRef: { kind: OCIRepository, name: keycloak }
+  values:
+    postgres: { enabled: false }
+    keycloak:
+      existingSecret: keycloak-admin
+      hostname: https://keycloak.admin.mirceanton.com
+      hostnameStrict: true
+      proxyHeaders: xforwarded
+    database:
+      host: keycloak-postgres-rw
+      existingSecret: keycloak-postgres-app
+      secretKeys: { usernameKey: username, passwordKey: password }
+    resources:
+      requests: { cpu: 100m, memory: 512Mi }
+      limits: { memory: 2Gi }

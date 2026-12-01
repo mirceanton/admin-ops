@@ -139,3 +139,55 @@ spec:
             except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
       ports:
         - { port: 443, protocol: TCP }
+---
+#? Keycloak accepts requests from its gateway and connects to its database.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: keycloak
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/instance: keycloak, app.kubernetes.io/name: keycloak }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: network-system }
+          podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
+      ports: [{ port: 8080, protocol: TCP }]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { cnpg.io/cluster: keycloak-postgres }
+      ports: [{ port: 5432, protocol: TCP }]
+---
+#? PostgreSQL accepts Keycloak and CNPG controller traffic and accesses the API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: keycloak-postgres
+spec:
+  podSelector:
+    matchLabels: { cnpg.io/cluster: keycloak-postgres }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: keycloak, app.kubernetes.io/name: keycloak }
+        - podSelector:
+            matchLabels: { cnpg.io/cluster: keycloak-postgres }
+      ports: [{ port: 5432, protocol: TCP }]
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: database-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: cloudnative-pg }
+      ports: [{ port: 8000, protocol: TCP }]
+  egress:
+    - to: [{ ipBlock: { cidr: 10.0.20.10/32 } }]
+      ports: [{ port: 6443, protocol: TCP }]
+    - to:
+        - podSelector:
+            matchLabels: { cnpg.io/cluster: keycloak-postgres }
+      ports: [{ port: 5432, protocol: TCP }]

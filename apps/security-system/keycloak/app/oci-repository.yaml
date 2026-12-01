@@ -1,0 +1,10 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: keycloak
+spec:
+  interval: 15m
+  url: oci://ghcr.io/cloudpirates-io/helm-charts/keycloak
+  ref: { tag: 0.22.4 }
+  layerSelector: { mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip, operation: copy }

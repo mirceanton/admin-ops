@@ -1,0 +1,24 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: envoy-keycloak
+  annotations:
+    external-dns.kubernetes.io/target: &loadbalancerIP 10.0.20.20
+spec:
+  gatewayClassName: envoy-internal
+  infrastructure:
+    annotations:
+      metallb.io/loadBalancerIPs: *loadbalancerIP
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: keycloak.admin.mirceanton.com
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels: { kubernetes.io/metadata.name: security-system }
+      tls:
+        certificateRefs: [{ kind: Secret, name: admin-mirceanton-tls }]
