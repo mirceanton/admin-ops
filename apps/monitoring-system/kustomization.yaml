@@ -9,5 +9,7 @@ resources:
   - ./kube-prometheus-stack
   - ./grafana
   - ./mikrotik-exporter
+  - ./ipmi-exporter
+  - ./raspberry-pi
   - ./truenas
   - ./silence-operator
