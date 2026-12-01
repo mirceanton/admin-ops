@@ -1,0 +1,54 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: alertmanager
+spec:
+  clusterRealmRef: { name: admin }
+  clientId: alertmanager
+  clientSecretRef: { create: true, name: alertmanager-oidc, clientIdKey: client-id, clientSecretKey: client-secret }
+  definition:
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    redirectUris: ["https://alertmanager.admin.mirceanton.com/oauth2/callback"]
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: alertmanager-keycloak
+spec:
+  endpoints:
+    - fqdn: { hostname: keycloak.admin.mirceanton.com, port: 443 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: alertmanager-keycloak
+spec:
+  targetRefs:
+    - { group: gateway.envoyproxy.io, kind: Backend, name: alertmanager-keycloak }
+  validation:
+    hostname: keycloak.admin.mirceanton.com
+    wellKnownCACertificates: System
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: alertmanager-oidc
+spec:
+  targetRefs:
+    - { group: gateway.networking.k8s.io, kind: HTTPRoute, name: kube-prometheus-stack-alertmanager }
+  oidc:
+    provider:
+      issuer: https://keycloak.admin.mirceanton.com/realms/admin
+      authorizationEndpoint: https://keycloak.admin.mirceanton.com/realms/admin/protocol/openid-connect/auth
+      tokenEndpoint: https://keycloak.admin.mirceanton.com/realms/admin/protocol/openid-connect/token
+      backendRefs:
+        - { group: gateway.envoyproxy.io, kind: Backend, name: alertmanager-keycloak, port: 443 }
+    clientID: alertmanager
+    clientSecret: { name: alertmanager-oidc }
+    redirectURL: https://alertmanager.admin.mirceanton.com/oauth2/callback
+    logoutPath: /oauth2/logout

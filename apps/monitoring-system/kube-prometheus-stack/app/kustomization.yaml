@@ -8,3 +8,4 @@ resources:
   - ./alertmanager-config.yaml
   - ./external-secret.yaml
   - ./prometheus-oidc.yaml
+  - ./alertmanager-oidc.yaml
