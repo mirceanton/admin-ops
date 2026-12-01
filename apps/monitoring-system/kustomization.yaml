@@ -10,3 +10,4 @@ resources:
   - ./grafana
   - ./mikrotik-exporter
   - ./truenas
+  - ./silence-operator
