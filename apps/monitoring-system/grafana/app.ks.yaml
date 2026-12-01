@@ -11,6 +11,7 @@ spec:
   path: ./apps/monitoring-system/grafana/app
   sourceRef: { kind: GitRepository, name: flux-system, namespace: flux-system }
   dependsOn:
+    - { name: keycloak, namespace: security-system }
     - name: grafana-operator
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system

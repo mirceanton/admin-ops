@@ -1,0 +1,16 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: grafana
+spec:
+  clusterRealmRef: { name: admin }
+  clientId: grafana
+  clientSecretRef: { create: true, name: grafana-oidc, clientIdKey: client-id, clientSecretKey: client-secret }
+  definition:
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    redirectUris: ["https://grafana.admin.mirceanton.com/login/generic_oauth"]

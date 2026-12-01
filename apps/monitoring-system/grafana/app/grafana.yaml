@@ -9,6 +9,17 @@ spec:
     server: { root_url: "https://grafana.admin.mirceanton.com", enable_gzip: "true" }
     analytics: { reporting_enabled: "false", check_for_updates: "false", check_for_plugin_updates: "false" }
     auth.anonymous: { enabled: "false" }
+    auth.generic_oauth:
+      enabled: "true"
+      name: Keycloak
+      allow_sign_up: "true"
+      client_id: grafana
+      scopes: "openid profile email"
+      auth_url: https://keycloak.admin.mirceanton.com/realms/admin/protocol/openid-connect/auth
+      token_url: https://keycloak.admin.mirceanton.com/realms/admin/protocol/openid-connect/token
+      api_url: https://keycloak.admin.mirceanton.com/realms/admin/protocol/openid-connect/userinfo
+      role_attribute_path: "email == 'mircea@mirceanton.com' && 'Admin' || 'Viewer'"
+      use_pkce: "true"
     metrics: { enabled: "true" }
     plugins: { preinstall_auto_update: "false" }
   deployment:
@@ -22,6 +33,9 @@ spec:
                 - name: GF_SECURITY_ADMIN_PASSWORD
                   valueFrom:
                     secretKeyRef: { name: grafana-admin, key: password }
+                - name: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
+                  valueFrom:
+                    secretKeyRef: { name: grafana-oidc, key: client-secret }
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
