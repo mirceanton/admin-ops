@@ -56,10 +56,14 @@ spec:
       level: info
       format: json
 
-    #? No Keycloak on this cluster, so there is no OIDC and no HTTPRoute: the UI is reachable
-    #? with `kubectl port-forward` only.
     webhook: { enabled: false }
-    route: { enabled: false }
+    route:
+      enabled: true
+      hostnames: ["renovate.admin.mirceanton.com"]
+      parentRefs:
+        - name: envoy-internal
+          namespace: network-system
+          sectionName: https
 
     metrics:
       enabled: true

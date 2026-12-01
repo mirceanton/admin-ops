@@ -57,6 +57,25 @@ spec:
         - { port: 6379, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? The internal gateway can reach the operator's UI.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: renovate-operator-ingress
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/instance: renovate-operator }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: network-system }
+          podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-internal }
+      ports:
+        - { port: 8081, protocol: TCP }
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? The cache is only reachable from this namespace and from the Dragonfly operator.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
