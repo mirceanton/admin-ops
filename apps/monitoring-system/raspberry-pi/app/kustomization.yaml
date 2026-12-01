@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - ./scrape-config.yaml
   - ./prometheus-rule.yaml
+  - ./grafana-dashboard.yaml
