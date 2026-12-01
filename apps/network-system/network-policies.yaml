@@ -68,6 +68,13 @@ spec:
         - { port: 8081, protocol: TCP }
     - to:
         - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: flux-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/instance: flux-operator }
+      ports:
+        - { port: 9080, protocol: TCP }
+    - to:
+        - namespaceSelector:
             matchLabels: { kubernetes.io/metadata.name: monitoring-system }
       ports:
         - { port: 9090, protocol: TCP }
