@@ -64,7 +64,7 @@ metadata:
   name: renovate-operator-ingress
 spec:
   podSelector:
-    matchLabels: { app.kubernetes.io/instance: renovate-operator }
+    matchLabels: { app: renovate-operator }
   policyTypes: [Ingress]
   ingress:
     - from:
@@ -81,7 +81,7 @@ metadata:
   name: renovate-operator-oidc
 spec:
   podSelector:
-    matchLabels: { app.kubernetes.io/instance: renovate-operator }
+    matchLabels: { app: renovate-operator }
   policyTypes: [Egress]
   egress:
     - to: [{ ipBlock: { cidr: 10.0.20.20/32 } }]
