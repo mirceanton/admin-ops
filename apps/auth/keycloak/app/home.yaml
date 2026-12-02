@@ -9,6 +9,8 @@ spec:
   definition:
     realm: home
     enabled: true
+    attributes:
+      frontendUrl: https://auth.home.mirceanton.com
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
 kind: KeycloakUser
