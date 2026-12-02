@@ -19,4 +19,4 @@ spec:
         namespaces:
           from: Same
       tls:
-        certificateRefs: [{ kind: Secret, name: admin-mirceanton-tls }]
+        certificateRefs: [{ kind: Secret, name: admin-mirceanton-tls, namespace: network-system }]
