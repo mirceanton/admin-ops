@@ -17,8 +17,6 @@ spec:
       hostname: keycloak.admin.mirceanton.com
       allowedRoutes:
         namespaces:
-          from: Selector
-          selector:
-            matchLabels: { kubernetes.io/metadata.name: security-system }
+          from: Same
       tls:
         certificateRefs: [{ kind: Secret, name: admin-mirceanton-tls }]

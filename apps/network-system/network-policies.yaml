@@ -57,7 +57,9 @@ spec:
     - to: [{ ipBlock: { cidr: 10.0.20.20/32 } }]
       ports: [{ port: 443, protocol: TCP }]
     - to:
-        - podSelector:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: auth }
+          podSelector:
             matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
       ports: [{ port: 10443, protocol: TCP }]
     - to:
@@ -67,7 +69,7 @@ spec:
         - { port: 8080, protocol: TCP }
     - to:
         - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: security-system }
+            matchLabels: { kubernetes.io/metadata.name: auth }
           podSelector:
             matchLabels: { app.kubernetes.io/instance: keycloak, app.kubernetes.io/name: keycloak }
       ports: [{ port: 8080, protocol: TCP }]
@@ -106,99 +108,6 @@ spec:
         - { port: 3000, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? The dedicated Keycloak gateway reaches only the operator and Keycloak.
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: envoy-keycloak
-spec:
-  podSelector:
-    matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
-  policyTypes: [Ingress, Egress]
-  ingress:
-    - from: [{ ipBlock: { cidr: 0.0.0.0/0 } }]
-      ports:
-        - { port: 10443, protocol: TCP }
-        - { port: 10443, protocol: UDP }
-    - from: [{ namespaceSelector: {} }]
-      ports: [{ port: 10443, protocol: TCP }]
-  egress:
-    - to:
-        - podSelector:
-            matchLabels: { control-plane: envoy-gateway }
-      ports: [{ port: 18000, protocol: TCP }]
-    - to:
-        - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: security-system }
-          podSelector:
-            matchLabels: { app.kubernetes.io/instance: keycloak, app.kubernetes.io/name: keycloak }
-      ports: [{ port: 8080, protocol: TCP }]
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? The dedicated registry gateway can reach xDS and the Zot backend only.
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: envoy-registry
-spec:
-  podSelector:
-    matchLabels:
-      gateway.envoyproxy.io/owning-gateway-name: envoy-registry
-  policyTypes: [Ingress, Egress]
-  ingress:
-    - from:
-        - ipBlock: { cidr: 0.0.0.0/0 }
-      ports:
-        - { port: 10443, protocol: TCP }
-        - { port: 10443, protocol: UDP }
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              control-plane: envoy-gateway
-      ports:
-        - { port: 18000, protocol: TCP }
-    - to:
-        - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: registry }
-          podSelector:
-            matchLabels: { app.kubernetes.io/instance: zot }
-      ports:
-        - { port: 5000, protocol: TCP }
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? The Connect proxies: HTTPS from anywhere, xDS to the controller, Connect only.
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: envoy-op
-spec:
-  podSelector:
-    matchLabels:
-      gateway.envoyproxy.io/owning-gateway-name: envoy-op
-  policyTypes: [Ingress, Egress]
-  ingress:
-    - from:
-        - ipBlock: { cidr: 0.0.0.0/0 }
-      ports:
-        - { port: 10443, protocol: TCP }
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              control-plane: envoy-gateway
-      ports:
-        - { port: 18000, protocol: TCP }
-    - to:
-        - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: security-system }
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: onepassword
-      ports:
-        - { port: 80, protocol: TCP }
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? Serves xDS to the proxies and a webhook to the API server.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -211,7 +120,10 @@ spec:
   policyTypes: [Ingress, Egress]
   ingress:
     - from:
-        - podSelector:
+        - namespaceSelector:
+            matchExpressions:
+              - { key: kubernetes.io/metadata.name, operator: In, values: [network-system, auth] }
+          podSelector:
             matchLabels:
               app.kubernetes.io/component: proxy
               app.kubernetes.io/name: envoy
@@ -339,3 +251,67 @@ spec:
         - ipBlock: { cidr: 10.0.20.10/32 }
       ports:
         - { port: 6443, protocol: TCP }
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? The Connect proxies: HTTPS from anywhere, xDS to the controller, Connect only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: envoy-op
+spec:
+  podSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: envoy-op
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - ipBlock: { cidr: 0.0.0.0/0 }
+      ports:
+        - { port: 10443, protocol: TCP }
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              control-plane: envoy-gateway
+      ports:
+        - { port: 18000, protocol: TCP }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: security-system }
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: onepassword
+      ports:
+        - { port: 80, protocol: TCP }
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? The dedicated registry gateway can reach xDS and the Zot backend only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: envoy-registry
+spec:
+  podSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: envoy-registry
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - ipBlock: { cidr: 0.0.0.0/0 }
+      ports:
+        - { port: 10443, protocol: TCP }
+        - { port: 10443, protocol: UDP }
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              control-plane: envoy-gateway
+      ports:
+        - { port: 18000, protocol: TCP }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: registry }
+          podSelector:
+            matchLabels: { app.kubernetes.io/instance: zot }
+      ports:
+        - { port: 5000, protocol: TCP }

@@ -20,4 +20,4 @@ spec:
     substitute: {}
 
   dependsOn:
-    - { name: keycloak, namespace: security-system }
+    - { name: keycloak, namespace: auth }

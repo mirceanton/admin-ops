@@ -8,8 +8,8 @@ spec:
   timeout: 10m
   prune: true
   wait: true
-  targetNamespace: security-system
-  path: ./apps/security-system/keycloak/app
+  targetNamespace: auth
+  path: ./apps/auth/keycloak/app
   sourceRef: { kind: GitRepository, name: flux-system, namespace: flux-system }
   dependsOn:
     - { name: cloudnative-pg-operator, namespace: database-system }

@@ -9,4 +9,3 @@ resources:
   - ./network-policies.yaml
   - ./1password-connect
   - ./external-secrets-operator
-  - ./keycloak

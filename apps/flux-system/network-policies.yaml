@@ -68,7 +68,7 @@ spec:
       ports: [{ port: 443, protocol: TCP }]
     - to:
         - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: network-system }
+            matchLabels: { kubernetes.io/metadata.name: auth }
           podSelector:
             matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
       ports: [{ port: 10443, protocol: TCP }]

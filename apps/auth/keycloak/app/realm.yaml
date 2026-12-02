@@ -4,13 +4,13 @@ kind: ClusterKeycloakInstance
 metadata:
   name: admin
 spec:
-  baseUrl: http://keycloak.security-system.svc.cluster.local:8080
+  baseUrl: http://keycloak.auth.svc.cluster.local:8080
   realm: master
   auth:
     passwordGrant:
       secretRef:
         name: keycloak-admin
-        namespace: security-system
+        namespace: auth
         usernameKey: username
         passwordKey: admin-password
 ---
@@ -23,7 +23,7 @@ spec:
   realmName: admin
   smtpSecretRef:
     name: keycloak-smtp
-    namespace: security-system
+    namespace: auth
     userKey: username
     passwordKey: password
   definition:

@@ -5,7 +5,7 @@ metadata:
   name: keycloak
 spec:
   parentRefs:
-    - { name: envoy-keycloak, namespace: network-system, sectionName: https }
+    - { name: envoy-keycloak, namespace: auth, sectionName: https }
   hostnames: ["keycloak.admin.mirceanton.com"]
   rules:
     - matches:
