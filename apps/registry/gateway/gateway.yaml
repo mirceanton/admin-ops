@@ -22,9 +22,7 @@ spec:
       hostname: registry.admin.mirceanton.com
       allowedRoutes:
         namespaces:
-          from: Selector
-          selector:
-            matchLabels: { kubernetes.io/metadata.name: registry }
+          from: Same
       tls:
         certificateRefs:
           - kind: Secret

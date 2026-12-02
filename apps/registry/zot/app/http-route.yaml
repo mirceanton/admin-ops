@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: envoy-registry
-      namespace: network-system
+      namespace: registry
       sectionName: https
   hostnames: ["registry.admin.mirceanton.com"]
   rules:

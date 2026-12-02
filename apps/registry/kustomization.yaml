@@ -8,3 +8,4 @@ resources:
   - ./namespace.yaml
   - ./network-policies.yaml
   - ./zot
+  - ./gateway.ks.yaml
