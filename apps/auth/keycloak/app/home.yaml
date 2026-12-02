@@ -19,6 +19,10 @@ spec:
   username: home-admin
   definition:
     enabled: true
+    email: mircea@mirceanton.com
+    emailVerified: true
+    firstName: Home
+    lastName: Admin
   clientRoles:
     realm-management: [realm-admin]
 ---
