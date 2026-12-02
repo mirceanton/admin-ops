@@ -1,10 +1,8 @@
 ---
 apiVersion: keycloak.hostzero.com/v1beta1
-kind: ClusterKeycloakRealm
+kind: KeycloakRealm
 metadata:
   name: home
-  annotations:
-    keycloak.hostzero.com/preserve-resource: "true"
 spec:
   clusterInstanceRef: { name: admin }
   realmName: home
@@ -17,7 +15,7 @@ kind: KeycloakUser
 metadata:
   name: home-admin
 spec:
-  clusterRealmRef: { name: home }
+  realmRef: { name: home }
   username: home-admin
   definition:
     enabled: true
