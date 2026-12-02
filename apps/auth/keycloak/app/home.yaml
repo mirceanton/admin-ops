@@ -1,0 +1,54 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: ClusterKeycloakRealm
+metadata:
+  name: home
+spec:
+  clusterInstanceRef: { name: admin }
+  realmName: home
+  definition:
+    realm: home
+    enabled: true
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUser
+metadata:
+  name: home-admin
+spec:
+  clusterRealmRef: { name: home }
+  username: home-admin
+  definition:
+    enabled: true
+  clientRoles:
+    realm-management: [realm-admin]
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUserCredential
+metadata:
+  name: home-admin
+spec:
+  userRef: { name: home-admin }
+  userSecret:
+    secretName: home-admin
+    usernameKey: username
+    passwordKey: password
+    create: true
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: home-admin
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  updatePolicy: Replace
+  secretStoreRefs: [{ name: onepassword, kind: ClusterSecretStore }]
+  selector:
+    secret: { name: home-admin }
+  data:
+    - match:
+        secretKey: username
+        remoteRef: { remoteKey: Keycloak Home Admin - utils, property: username }
+    - match:
+        secretKey: password
+        remoteRef: { remoteKey: Keycloak Home Admin - utils, property: password }
