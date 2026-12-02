@@ -9,9 +9,9 @@ spec:
   timeout: 5m
   prune: true
   wait: true
-  targetNamespace: security-system
+  targetNamespace: onepassword
 
-  path: ./apps/security-system/1password-connect/app
+  path: ./apps/onepassword/1password-connect/app
   sourceRef:
     kind: GitRepository
     name: flux-system

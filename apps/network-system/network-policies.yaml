@@ -122,7 +122,11 @@ spec:
     - from:
         - namespaceSelector:
             matchExpressions:
-              - { key: kubernetes.io/metadata.name, operator: In, values: [network-system, registry, auth] }
+              - {
+                  key: kubernetes.io/metadata.name,
+                  operator: In,
+                  values: [network-system, registry, onepassword, auth]
+                }
           podSelector:
             matchLabels:
               app.kubernetes.io/component: proxy
@@ -251,35 +255,3 @@ spec:
         - ipBlock: { cidr: 10.0.20.10/32 }
       ports:
         - { port: 6443, protocol: TCP }
----
-# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? The Connect proxies: HTTPS from anywhere, xDS to the controller, Connect only.
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: envoy-op
-spec:
-  podSelector:
-    matchLabels:
-      gateway.envoyproxy.io/owning-gateway-name: envoy-op
-  policyTypes: [Ingress, Egress]
-  ingress:
-    - from:
-        - ipBlock: { cidr: 0.0.0.0/0 }
-      ports:
-        - { port: 10443, protocol: TCP }
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              control-plane: envoy-gateway
-      ports:
-        - { port: 18000, protocol: TCP }
-    - to:
-        - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: security-system }
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: onepassword
-      ports:
-        - { port: 80, protocol: TCP }

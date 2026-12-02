@@ -22,9 +22,7 @@ spec:
       hostname: op.admin.mirceanton.com
       allowedRoutes:
         namespaces:
-          from: Selector
-          selector:
-            matchLabels: { kubernetes.io/metadata.name: security-system }
+          from: Same
       tls:
         certificateRefs:
           - kind: Secret

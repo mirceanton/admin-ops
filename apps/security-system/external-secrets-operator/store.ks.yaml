@@ -27,6 +27,7 @@ spec:
     - name: external-secrets-operator
     #? the store is only Ready once it can reach the Connect server
     - name: 1password-connect
+      namespace: onepassword
   healthCheckExprs:
     - apiVersion: external-secrets.io/v1
       kind: ClusterSecretStore
