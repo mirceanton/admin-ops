@@ -44,7 +44,7 @@ metadata:
   name: home-operator
 spec:
   refreshInterval: 1h
-  deletionPolicy: None
+  deletionPolicy: Delete
   updatePolicy: Replace
   secretStoreRefs: [{ name: onepassword-handoff, kind: ClusterSecretStore }]
   selector:
