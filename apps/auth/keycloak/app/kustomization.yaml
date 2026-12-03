@@ -11,4 +11,4 @@ resources:
   - ./operator-helm-release.yaml
   - ./realm.yaml
   - ./user.yaml
-  - ./home.yaml
+  - ./home-operator.yaml
