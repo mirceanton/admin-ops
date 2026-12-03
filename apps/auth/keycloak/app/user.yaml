@@ -12,3 +12,59 @@ spec:
     emailVerified: true
     firstName: Mircea
     lastName: Anton
+---
+#? A fresh password is generated every week; the operator re-applies it to Keycloak whenever the Secret changes.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: manton
+spec: { length: 32, digits: 6, symbols: 0, noUpper: false, allowRepeat: true }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: manton
+spec:
+  refreshInterval: 168h
+  target:
+    name: manton
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        username: manton
+        password: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef: { apiVersion: generators.external-secrets.io/v1alpha1, kind: Password, name: manton }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUserCredential
+metadata:
+  name: manton
+spec:
+  userRef: { name: manton }
+  userSecret:
+    secretName: manton
+    usernameKey: username
+    passwordKey: password
+    create: false
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: manton
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  updatePolicy: Replace
+  secretStoreRefs: [{ name: onepassword, kind: ClusterSecretStore }]
+  selector:
+    secret: { name: manton }
+  data:
+    - match:
+        secretKey: username
+        remoteRef: { remoteKey: Keycloak manton - utils, property: username }
+    - match:
+        secretKey: password
+        remoteRef: { remoteKey: Keycloak manton - utils, property: password }
