@@ -24,7 +24,5 @@ spec:
   definition:
     realm: admin
     enabled: true
-    #? Accounts here use generated, rotating credentials, so no reset mail and no SMTP. The empty object clears
-    #? the SMTP settings that were applied before.
+    #? Accounts here use generated, rotating credentials, so no reset mail and no SMTP.
     resetPasswordAllowed: false
-    smtpServer: {}
