@@ -1,0 +1,235 @@
+---
+#? The master realm, declared only so users can be attached to it. The operator never deletes it.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRealm
+metadata:
+  name: master
+  annotations:
+    keycloak.hostzero.com/preserve-resource: "true"
+spec:
+  clusterInstanceRef: { name: admin }
+  realmName: master
+  definition:
+    realm: master
+---
+#? Used by the Keycloak operator on the home cluster. It may create realms, and administers the ones it
+#? creates plus Homelab, which was imported here from the NAS. It cannot touch admin or master.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUser
+metadata:
+  name: home-operator
+spec:
+  realmRef: { name: master }
+  username: home-operator
+  definition:
+    enabled: true
+    firstName: Home
+    lastName: Operator
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakUserCredential
+metadata:
+  name: home-operator
+spec:
+  userRef: { name: home-operator }
+  userSecret:
+    secretName: home-operator
+    usernameKey: username
+    passwordKey: password
+    create: true
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: home-operator
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  updatePolicy: Replace
+  secretStoreRefs: [{ name: onepassword-handoff, kind: ClusterSecretStore }]
+  selector:
+    secret: { name: home-operator }
+  data:
+    - match:
+        secretKey: username
+        remoteRef: { remoteKey: Keycloak Home Operator, property: username }
+    - match:
+        secretKey: password
+        remoteRef: { remoteKey: Keycloak Home Operator, property: password }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-create-realm
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: create-realm }
+#? Every role of master's Homelab-realm client: what Keycloak grants the creator of a realm.
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-create-client
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: create-client, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-impersonation
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: impersonation, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-manage-authorization
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: manage-authorization, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-manage-clients
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: manage-clients, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-manage-events
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: manage-events, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-manage-identity-providers
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: manage-identity-providers, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-manage-organizations
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: manage-organizations, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-manage-realm
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: manage-realm, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-manage-users
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: manage-users, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-query-clients
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: query-clients, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-query-groups
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: query-groups, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-query-organizations
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: query-organizations, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-query-realms
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: query-realms, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-query-users
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: query-users, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-view-authorization
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: view-authorization, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-view-clients
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: view-clients, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-view-events
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: view-events, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-view-identity-providers
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: view-identity-providers, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-view-organizations
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: view-organizations, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-view-realm
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: view-realm, clientId: Homelab-realm }
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakRoleMapping
+metadata:
+  name: home-operator-homelab-view-users
+spec:
+  subject: { userRef: { name: home-operator } }
+  role: { name: view-users, clientId: Homelab-realm }
