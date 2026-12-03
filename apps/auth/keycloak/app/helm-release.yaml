@@ -10,8 +10,8 @@ spec:
     postgres: { enabled: false }
     keycloak:
       existingSecret: keycloak-admin
-      hostname: https://keycloak.admin.mirceanton.com
-      hostnameAdmin: https://keycloak-admin.admin.mirceanton.com
+      hostname: https://auth.admin.mirceanton.com
+      hostnameAdmin: https://keycloak.admin.mirceanton.com
       hostnameStrict: true
       proxyHeaders: xforwarded
     database:
