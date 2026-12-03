@@ -15,9 +15,9 @@ spec:
       allow_sign_up: "true"
       client_id: grafana
       scopes: "openid profile email"
-      auth_url: https://keycloak.admin.mirceanton.com/realms/admin/protocol/openid-connect/auth
-      token_url: https://keycloak.admin.mirceanton.com/realms/admin/protocol/openid-connect/token
-      api_url: https://keycloak.admin.mirceanton.com/realms/admin/protocol/openid-connect/userinfo
+      auth_url: https://auth.admin.mirceanton.com/realms/admin/protocol/openid-connect/auth
+      token_url: https://auth.admin.mirceanton.com/realms/admin/protocol/openid-connect/token
+      api_url: https://auth.admin.mirceanton.com/realms/admin/protocol/openid-connect/userinfo
       role_attribute_path: "email == 'mircea@mirceanton.com' && 'Admin' || 'Viewer'"
       use_pkce: "true"
     metrics: { enabled: "true" }
