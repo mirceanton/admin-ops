@@ -12,6 +12,7 @@ spec:
     emailVerified: true
     firstName: Mircea
     lastName: Anton
+  groups: [k8s-admins]
 ---
 #? A fresh password is generated every week; the operator re-applies it to Keycloak whenever the Secret changes.
 apiVersion: generators.external-secrets.io/v1alpha1

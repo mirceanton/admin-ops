@@ -1,0 +1,46 @@
+---
+#? kubectl / kubelogin sign-in for the home cluster's API server, which trusts this realm as an OIDC issuer.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kubernetes
+spec:
+  clusterRealmRef: { name: admin }
+  clientId: kubernetes
+  definition:
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    #? kubelogin's default local callback ports
+    redirectUris: ["http://localhost:8000", "http://localhost:18000"]
+    attributes:
+      pkce.code.challenge.method: S256
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakProtocolMapper
+metadata:
+  name: kubernetes-groups
+spec:
+  name: groups
+  clientRef: { name: kubernetes }
+  definition:
+    protocol: openid-connect
+    protocolMapper: oidc-group-membership-mapper
+    config:
+      full.path: "false"
+      id.token.claim: "true"
+      access.token.claim: "true"
+      userinfo.token.claim: "true"
+      claim.name: groups
+---
+#? Bound to cluster-admin on the home cluster (ClusterRoleBinding oidc-k8s-admins in home-ops).
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakGroup
+metadata:
+  name: k8s-admins
+spec:
+  clusterRealmRef: { name: admin }
+  definition:
+    name: k8s-admins
