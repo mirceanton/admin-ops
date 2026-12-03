@@ -89,6 +89,28 @@ spec:
         - podSelector:
             matchLabels: { cnpg.io/cluster: keycloak-postgres }
       ports: [{ port: 5432, protocol: TCP }]
+    #? WAL archiving and base backups to Backblaze B2
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports: [{ port: 443, protocol: TCP }]
+---
+#? The seed job checks and initialises the backup bucket on Backblaze B2.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: keycloak-postgres-seed
+spec:
+  podSelector:
+    matchLabels: { batch.kubernetes.io/job-name: keycloak-postgres-seed }
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports: [{ port: 443, protocol: TCP }]
 ---
 #? The operator manages Keycloak through its service and watches the Kubernetes API.
 apiVersion: networking.k8s.io/v1

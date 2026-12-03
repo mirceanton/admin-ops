@@ -10,8 +10,14 @@ spec:
   wait: true
   targetNamespace: auth
   path: ./apps/auth/keycloak/app
+  components:
+    - ../../../../components/cnpg/
   sourceRef: { kind: GitRepository, name: flux-system, namespace: flux-system }
+  postBuild:
+    substitute:
+      APP: keycloak
   dependsOn:
+    - { name: cloudnative-pg-plugins, namespace: database-system }
     - { name: cloudnative-pg-operator, namespace: database-system }
     - { name: external-secrets-operator, namespace: security-system }
     - { name: external-secrets-operator-cluster-secret-store, namespace: security-system }

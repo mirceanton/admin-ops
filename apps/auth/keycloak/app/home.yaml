@@ -48,13 +48,13 @@ spec:
   refreshInterval: 1h
   deletionPolicy: None
   updatePolicy: Replace
-  secretStoreRefs: [{ name: onepassword, kind: ClusterSecretStore }]
+  secretStoreRefs: [{ name: onepassword-handoff, kind: ClusterSecretStore }]
   selector:
     secret: { name: home-admin }
   data:
     - match:
         secretKey: username
-        remoteRef: { remoteKey: Keycloak Home Admin - utils, property: username }
+        remoteRef: { remoteKey: Keycloak Home Admin, property: username }
     - match:
         secretKey: password
-        remoteRef: { remoteKey: Keycloak Home Admin - utils, property: password }
+        remoteRef: { remoteKey: Keycloak Home Admin, property: password }

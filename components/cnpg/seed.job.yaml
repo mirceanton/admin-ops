@@ -32,7 +32,7 @@ spec:
             - name: APP_DB_OWNER
               value: ${APP}
             - name: BARMAN_DESTINATION
-              value: s3://home-ops-cnpg
+              value: s3://mirceanton-utils-cnpg-backup
             - name: BARMAN_SERVER
               value: ${APP}-postgres
             - name: AWS_ACCESS_KEY_ID
@@ -50,6 +50,10 @@ spec:
                 secretKeyRef:
                   name: ${APP}-cnpg-backup
                   key: ENDPOINT_URL
+            - name: AWS_REQUEST_CHECKSUM_CALCULATION
+              value: when_required
+            - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+              value: when_required
           volumeMounts:
             - name: scripts
               mountPath: /scripts
