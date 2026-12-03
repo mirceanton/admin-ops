@@ -12,3 +12,4 @@ resources:
   - ./realm.yaml
   - ./user.yaml
   - ./home-operator.yaml
+  - ./kubernetes-home.yaml

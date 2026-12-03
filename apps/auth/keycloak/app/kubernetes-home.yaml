@@ -1,0 +1,20 @@
+---
+#? kubectl (kubelogin) access to the home cluster's API server with admin-realm accounts. Public client with PKCE;
+#? the home API server trusts this realm for audience `kubernetes-home` (home-ops talos control-plane patch).
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: kubernetes-home
+spec:
+  clusterRealmRef: { name: admin }
+  clientId: kubernetes-home
+  definition:
+    name: Kubernetes (home)
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    redirectUris: ["http://localhost:8000", "http://localhost:18000"]
+    attributes:
+      pkce.code.challenge.method: S256
