@@ -8,7 +8,7 @@ spec:
   retentionPolicy: "30d"
 
   configuration:
-    destinationPath: "s3://home-ops-cnpg"
+    destinationPath: "s3://mirceanton-utils-cnpg-backup"
     s3Credentials:
       accessKeyId:
         name: "${APP}-cnpg-backup"
@@ -28,6 +28,11 @@ spec:
           secretKeyRef:
             name: "${APP}-cnpg-backup"
             key: ENDPOINT_URL
+      #? Backblaze B2 rejects the default checksums of recent AWS SDKs
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
 
     resources:
       requests:

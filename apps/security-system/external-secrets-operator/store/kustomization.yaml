@@ -4,4 +4,5 @@ kind: Kustomization
 
 resources:
   - ./op.cluster-secret-store.yaml
+  - ./op-handoff.cluster-secret-store.yaml
   - ./op-token.secret.sops.yaml
