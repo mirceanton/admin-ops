@@ -8,6 +8,8 @@ spec:
   config:
     server: { root_url: "https://grafana.admin.mirceanton.com", enable_gzip: "true" }
     analytics: { reporting_enabled: "false", check_for_updates: "false", check_for_plugin_updates: "false" }
+    #? Keycloak user IDs change when its database is rebuilt; match existing Grafana users by their verified email instead.
+    auth: { oauth_allow_insecure_email_lookup: "true" }
     auth.anonymous: { enabled: "false" }
     auth.generic_oauth:
       enabled: "true"
