@@ -14,16 +14,16 @@ spec:
     - name: https
       protocol: HTTPS
       port: 443
-      hostname: keycloak.admin.mirceanton.com
+      hostname: auth.admin.mirceanton.com
       allowedRoutes:
         namespaces:
           from: Same
       tls:
         certificateRefs: [{ kind: Secret, name: admin-mirceanton-tls, namespace: network-system }]
-    - name: api
+    - name: admin
       protocol: HTTPS
       port: 443
-      hostname: keycloak-api.admin.mirceanton.com
+      hostname: keycloak.admin.mirceanton.com
       allowedRoutes:
         namespaces:
           from: Same

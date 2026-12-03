@@ -59,7 +59,7 @@ spec:
     auth:
       oidc:
         enabled: true
-        issuerUrl: https://keycloak.admin.mirceanton.com/realms/admin
+        issuerUrl: https://auth.admin.mirceanton.com/realms/admin
         clientId: renovate
         existingSecret: renovate-oidc
         redirectScheme: https
