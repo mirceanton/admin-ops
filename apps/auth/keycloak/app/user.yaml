@@ -56,7 +56,7 @@ metadata:
   name: manton
 spec:
   refreshInterval: 1h
-  deletionPolicy: None
+  deletionPolicy: Delete
   updatePolicy: Replace
   secretStoreRefs: [{ name: onepassword, kind: ClusterSecretStore }]
   selector:
