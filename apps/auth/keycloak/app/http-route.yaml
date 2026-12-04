@@ -22,7 +22,7 @@ metadata:
   name: keycloak-admin
 spec:
   parentRefs:
-    - { name: envoy-keycloak, namespace: auth, sectionName: admin }
+    - { name: envoy-keycloak, namespace: auth, sectionName: https }
   hostnames: ["keycloak.admin.mirceanton.com"]
   rules:
     - backendRefs: [{ name: keycloak, port: 8080 }]

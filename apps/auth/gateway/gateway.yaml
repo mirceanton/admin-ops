@@ -10,20 +10,15 @@ spec:
   infrastructure:
     annotations:
       metallb.io/loadBalancerIPs: *loadbalancerIP
+  #? One listener for both hostnames. They share the wildcard cert and IP, so browsers reuse one
+  #? HTTP/2 (or HTTP/3) connection for both; with a listener per hostname, a request for one name
+  #? sent on the other's connection can land on the wrong route table and fail, which can leave the console
+  #? spinning. The HTTPRoutes still restrict which paths each hostname exposes.
   listeners:
     - name: https
       protocol: HTTPS
       port: 443
-      hostname: auth.admin.mirceanton.com
-      allowedRoutes:
-        namespaces:
-          from: Same
-      tls:
-        certificateRefs: [{ kind: Secret, name: admin-mirceanton-tls, namespace: network-system }]
-    - name: admin
-      protocol: HTTPS
-      port: 443
-      hostname: keycloak.admin.mirceanton.com
+      hostname: "*.admin.mirceanton.com"
       allowedRoutes:
         namespaces:
           from: Same
