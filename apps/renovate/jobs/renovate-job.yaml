@@ -74,7 +74,7 @@ spec:
     - name: helm-docs-bin
       image:
         # renovate: datasource=docker
-        reference: docker.io/jnorwood/helm-docs:v1.15.0
+        reference: docker.io/jnorwood/helm-docs:v1.15.1
         pullPolicy: IfNotPresent
     - name: helm-schema-bin
       image:
