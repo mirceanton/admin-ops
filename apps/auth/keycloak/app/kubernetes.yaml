@@ -42,5 +42,5 @@ metadata:
   name: k8s-admins
 spec:
   clusterRealmRef: { name: admin }
-  definition:
-    name: k8s-admins
+  name: k8s-admins
+  definition: {}
