@@ -56,7 +56,7 @@ spec:
             except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
       ports: [{ port: 587, protocol: TCP }]
 ---
-#? PostgreSQL accepts Keycloak and CNPG controller traffic and accesses the API.
+#? PostgreSQL accepts Keycloak, CNPG controller, API server and Prometheus traffic and accesses the API.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -78,6 +78,16 @@ spec:
           podSelector:
             matchLabels: { app.kubernetes.io/name: cloudnative-pg }
       ports: [{ port: 8000, protocol: TCP }]
+    #? API server pods/proxy to the instance status endpoint (kubectl cnpg status)
+    - from:
+        - ipBlock: { cidr: 10.0.20.10/32 }
+        - ipBlock: { cidr: 10.244.0.1/32 }
+      ports: [{ port: 8000, protocol: TCP }]
+    #? Prometheus scrapes the CNPG PodMonitor on the metrics port
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring-system }
+      ports: [{ port: 9187, protocol: TCP }]
   egress:
     - to: [{ ipBlock: { cidr: 10.0.20.10/32 } }]
       ports: [{ port: 6443, protocol: TCP }]
