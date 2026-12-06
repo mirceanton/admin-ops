@@ -6,5 +6,5 @@ metadata:
 spec:
   interval: 15m
   url: oci://ghcr.io/hostzero-gmbh/charts/keycloak-operator
-  ref: { tag: 0.14.0 }
+  ref: { tag: 0.15.0 }
   layerSelector: { mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip, operation: copy }
