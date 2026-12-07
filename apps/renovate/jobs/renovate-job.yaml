@@ -6,7 +6,7 @@ metadata:
   name: mirceanton
 spec:
   schedule: 15/30 * * * * # every 30 minutes
-  image: ghcr.io/renovatebot/renovate:45.17.0
+  image: ghcr.io/renovatebot/renovate:45.17.1
   #? hard cap: at most two Renovate workers at once
   parallelism: 2
 
