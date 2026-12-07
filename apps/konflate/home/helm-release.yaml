@@ -51,7 +51,7 @@ spec:
     persistence:
       enabled: true
       storageClass: openebs-zfs
-      size: 2Gi
+      size: 10Gi
 
     monitoring:
       serviceMonitor:
