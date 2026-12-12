@@ -1,0 +1,103 @@
+diff --git a/internal/config/config.go b/internal/config/config.go
+index 24387f2..8b718e2 100644
+--- a/internal/config/config.go
++++ b/internal/config/config.go
+@@ -76,6 +76,10 @@ type Config struct {
+ 	// StatusChecksEnabled).
+ 	StatusChecks bool `env:"KONFLATE_STATUS_CHECKS" envDefault:"false"`
+ 
++	// CompleteRenderChecks reports success for complete diffs whose only
++	// cautions are size and suspended parents with no withheld resources.
++	CompleteRenderChecks bool `env:"KONFLATE_COMPLETE_RENDER_CHECKS" envDefault:"false"`
++
+ 	// StatusCheckName is the name konflate's commit status appears under on the PR
+ 	// (GitHub calls this the status "context", GitLab the "name"). Empty falls back
+ 	// to DefaultStatusCheckName. Configurable so an operator can match the status-check
+diff --git a/internal/server/complete_advisory_diff_test.go b/internal/server/complete_advisory_diff_test.go
+new file mode 100644
+index 0000000..3b39156
+--- /dev/null
++++ b/internal/server/complete_advisory_diff_test.go
+@@ -0,0 +1,36 @@
++package server
++
++import (
++	"testing"
++
++	"github.com/home-operations/konflate/internal/api"
++)
++
++func TestCompleteAdvisoryDiff(t *testing.T) {
++	advisories := []api.Warning{
++		{Level: api.LevelCaution, Rule: "large-changeset"},
++		{Level: api.LevelCaution, Rule: "diff-withheld", Detail: "suspended on head; its changes are left out of the diff"},
++	}
++	for _, test := range []struct {
++		name   string
++		change func(*api.DiffResult)
++		want   bool
++	}{
++		{"complete with advisories", func(*api.DiffResult) {}, true},
++		{"stale", func(d *api.DiffResult) { d.HeadSHA = "old" }, false},
++		{"withheld output", func(d *api.DiffResult) { d.Withheld = 1 }, false},
++		{"truncated output", func(d *api.DiffResult) { d.Truncated = 1 }, false},
++		{"render failure", func(d *api.DiffResult) { d.Failures = []api.RenderFailure{{}} }, false},
++		{"skipped source", func(d *api.DiffResult) { d.Warnings[1].Detail = "skipped on head" }, false},
++		{"other caution", func(d *api.DiffResult) { d.Warnings[1].Rule = "rbac-widened" }, false},
++		{"blocking", func(d *api.DiffResult) { d.Warnings[1].Level = api.LevelBlocking }, false},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			diff := api.DiffResult{HeadSHA: "head", Warnings: append([]api.Warning(nil), advisories...)}
++			test.change(&diff)
++			if got := completeAdvisoryDiff(&diff, "head"); got != test.want {
++				t.Fatalf("completeAdvisoryDiff = %t, want %t", got, test.want)
++			}
++		})
++	}
++}
+diff --git a/internal/server/server.go b/internal/server/server.go
+index f2528e8..a282e5b 100644
+--- a/internal/server/server.go
++++ b/internal/server/server.go
+@@ -393,6 +393,10 @@ func (s *Server) checkResult(pr api.PR, st api.JobStatus, sig *api.Signals, errM
+ 	// The stored envelope drives the markdown body (it handles ready/error/pending);
+ 	// fall back to the title alone if it's somehow gone.
+ 	if env, ok := s.store.get(pr.Number); ok {
++		if s.cfg.CompleteRenderChecks && res.Conclusion == provider.CheckNeutral &&
++			env.Status == api.JobReady && completeAdvisoryDiff(env.Diff, pr.HeadSHA) {
++			res.Conclusion = provider.CheckSuccess
++		}
+ 		res.Summary = summaryMarkdownBody(env, res.DetailsURL, true, s.Version)
+ 	} else {
+ 		res.Summary = res.Title
+@@ -400,6 +404,30 @@ func (s *Server) checkResult(pr api.PR, st api.JobStatus, sig *api.Signals, errM
+ 	return res
+ }
+ 
++// completeAdvisoryDiff preserves the review warnings without making a full
++// render look skipped in GitHub. All other cautions retain upstream behavior.
++func completeAdvisoryDiff(diff *api.DiffResult, head string) bool {
++	if diff == nil || head == "" || diff.HeadSHA != head || diff.Withheld != 0 ||
++		diff.Truncated != 0 || len(diff.Failures) != 0 {
++		return false
++	}
++	for _, warning := range diff.Warnings {
++		if warning.Level != api.LevelCaution {
++			return false
++		}
++		switch warning.Rule {
++		case "large-changeset":
++		case "diff-withheld":
++			if !strings.HasPrefix(warning.Detail, "suspended on ") {
++				return false
++			}
++		default:
++			return false
++		}
++	}
++	return true
++}
++
+ // checkConclusion maps a render verdict to a Check Run conclusion: a render error,
+ // any render failure, or a blocking-tier warning fails the check; cautions are a
+ // non-blocking neutral; an otherwise-clean render passes.
