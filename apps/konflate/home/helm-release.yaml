@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/mirceanton/konflate-home-renderer
-      digest: sha256:bbe2acc5572b3cddf293547512a0212ffb3e5553a2ebd595e0fd86120b074afa
+      digest: sha256:39bbbffae3b0c4b1fad3d2d598af7ce3bcca4397d2f3fefcca58df9af4c4831a
 
     config:
       repo: github://mirceanton/home-ops
@@ -37,6 +37,8 @@ spec:
         # The adoption adds 665 objects; the default UI cap is 500.
         - name: KONFLATE_MAX_DIFF_RESOURCES
           value: "1000"
+        - name: KONFLATE_COMPLETE_RENDER_CHECKS
+          value: "true"
 
     volumes:
       - name: home-ops-agents-token
