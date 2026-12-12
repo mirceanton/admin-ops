@@ -3,7 +3,7 @@ name: Build Konflate home renderer
 
 on:
   push:
-    branches: [main, fix/konflate-private-agent-source]
+    branches: [main, fix/konflate-repo-boundary]
     paths:
       - .github/workflows/konflate-home-renderer.yaml
       - .scripts/konflate/**

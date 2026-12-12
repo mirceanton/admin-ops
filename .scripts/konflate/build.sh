@@ -10,10 +10,10 @@ git clone --quiet --depth 1 --branch 0.7.2 https://github.com/home-operations/ko
 git clone --quiet --depth 1 --branch v0.8.2 https://github.com/home-operations/flate.git "$work/konflate/flate"
 test "$(git -C "$work/konflate" rev-parse HEAD)" = 0e09d34f0b66900d1d0939bac79329aecf59f63a
 test "$(git -C "$work/konflate/flate" rev-parse HEAD)" = 618e44b5785f81a16f64217f0323f0934d638580
-git -C "$work/konflate/flate" apply "$patch_dir/private-agent-source.patch"
+git -C "$work/konflate/flate" apply "$patch_dir/repo-boundary.patch"
 
 # Keep upstream's UI and distroless image build; replace only its flate
-# module in the Go builder, running the credential-scope regression test.
+# module in the Go builder, running the repo-boundary regression test.
 python3 - "$work/konflate/Dockerfile" <<'PY'
 import pathlib
 import sys
@@ -23,7 +23,7 @@ dockerfile = path.read_text()
 anchor = "COPY cmd/ cmd/"
 assert dockerfile.count(anchor) == 1
 path.write_text(dockerfile.replace(anchor, """COPY flate/ flate/
-RUN cd flate && go test ./internal/engine/source/git -run '^TestHomeOpsAgentsAuth$'
+RUN cd flate && go test ./internal/engine/source/git -run '^TestRepoBoundarySkip$'
 RUN go mod edit -replace=github.com/home-operations/flate=./flate
 COPY cmd/ cmd/"""))
 PY
