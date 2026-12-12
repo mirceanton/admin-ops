@@ -1,0 +1,102 @@
+diff --git a/internal/engine/source/git/auth.go b/internal/engine/source/git/auth.go
+index 439a73f..4586811 100644
+--- a/internal/engine/source/git/auth.go
++++ b/internal/engine/source/git/auth.go
+@@ -5,7 +5,10 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"net/url"
++	"os"
++	"strings"
+ 
++	sourcev1 "github.com/fluxcd/source-controller/api/v1"
+ 	githttp "github.com/go-git/go-git/v6/plumbing/transport/http"
+ 	gitssh "github.com/go-git/go-git/v6/plumbing/transport/ssh"
+ 	"golang.org/x/crypto/ssh"
+@@ -21,6 +24,9 @@ func (f *operation) resolveAuth(
+ 	sec *store.ReferenceFacts,
+ 	endpoint *url.URL,
+ ) (any, error) {
++	if auth, err := homeOpsAgentsAuth(repo); auth != nil || err != nil {
++		return auth, err
++	}
+ 	owner := manifest.DiagnosticFor(repo.Named(), repo)
+ 	if repo.SecretRef == nil {
+ 		if endpoint.Scheme == sshScheme {
+@@ -64,6 +70,29 @@ func (f *operation) resolveAuth(
+ 	return &githttp.BasicAuth{Username: username, Password: password}, nil
+ }
+ 
++// homeOpsAgentsAuth is configured by the renderer operator, never by a PR.
++// The token is not added to flate's manifest/Secret store.
++func homeOpsAgentsAuth(repo *manifest.GitRepository) (*githttp.BasicAuth, error) {
++	tokenFile := os.Getenv("KONFLATE_HOME_OPS_AGENTS_TOKEN_FILE")
++	if tokenFile == "" || repo.URL != "https://github.com/mirceanton/home-ops-agents.git" ||
++		repo.Namespace != "ai-agents" || repo.Name != "home-ops-agents" ||
++		repo.Provider != sourcev1.GitProviderGitHub {
++		return nil, nil
++	}
++	if repo.ProxySecretRef != nil || repo.RecurseSubmodules {
++		return nil, errors.New("home-ops-agents renderer credential cannot be used with a proxy or recursive submodules")
++	}
++	data, err := os.ReadFile(tokenFile)
++	if err != nil {
++		return nil, errors.New("cannot read home-ops-agents renderer token")
++	}
++	token := strings.TrimSpace(string(data))
++	if token == "" {
++		return nil, errors.New("home-ops-agents renderer token is empty")
++	}
++	return &githttp.BasicAuth{Username: "x-access-token", Password: token}, nil
++}
++
+ func (f *operation) resolveSSHAuth(
+ 	repo *manifest.GitRepository,
+ 	sec *store.ReferenceFacts,
+diff --git a/internal/engine/source/git/home_ops_agents_auth_test.go b/internal/engine/source/git/home_ops_agents_auth_test.go
+new file mode 100644
+index 0000000..214094a
+--- /dev/null
++++ b/internal/engine/source/git/home_ops_agents_auth_test.go
+@@ -0,0 +1,41 @@
++package git
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	sourcev1 "github.com/fluxcd/source-controller/api/v1"
++
++	"github.com/home-operations/flate/pkg/manifest"
++)
++
++func TestHomeOpsAgentsAuth(t *testing.T) {
++	tokenFile := filepath.Join(t.TempDir(), "token")
++	t.Setenv("KONFLATE_HOME_OPS_AGENTS_TOKEN_FILE", tokenFile)
++	repo := manifest.GitRepository{
++		Name: "home-ops-agents", Namespace: "ai-agents",
++		URL: "https://github.com/mirceanton/home-ops-agents.git", Provider: sourcev1.GitProviderGitHub,
++	}
++	for _, token := range []string{"fixture-first", "fixture-rotated"} {
++		if err := os.WriteFile(tokenFile, []byte(token), 0600); err != nil {
++			t.Fatal(err)
++		}
++		auth, err := homeOpsAgentsAuth(&repo)
++		if err != nil || auth == nil || auth.Password != token {
++			t.Fatal("configured source did not receive the current credential")
++		}
++	}
++
++	other := repo
++	other.URL = "https://other.invalid/mirceanton/home-ops-agents.git"
++	auth, err := homeOpsAgentsAuth(&other)
++	if auth != nil || err != nil {
++		t.Fatal("credential was offered to an unrelated URL")
++	}
++	repo.RecurseSubmodules = true
++	auth, err = homeOpsAgentsAuth(&repo)
++	if auth != nil || err == nil {
++		t.Fatal("credential was not blocked for recursive submodules")
++	}
++}

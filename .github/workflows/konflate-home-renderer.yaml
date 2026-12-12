@@ -1,0 +1,27 @@
+---
+name: Build Konflate home renderer
+
+on:
+  push:
+    branches: [main, fix/konflate-private-agent-source]
+    paths:
+      - .github/workflows/konflate-home-renderer.yaml
+      - .scripts/konflate/**
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and publish
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          bash .scripts/konflate/build.sh "ghcr.io/mirceanton/konflate-home-renderer:$GITHUB_SHA"
