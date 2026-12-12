@@ -32,6 +32,9 @@ spec:
               key: password
         - name: KONFLATE_HOME_OPS_AGENTS_TOKEN_FILE
           value: /var/run/konflate-agents/token
+        # The adoption adds 665 objects; the default UI cap is 500.
+        - name: KONFLATE_MAX_DIFF_RESOURCES
+          value: "1000"
 
     volumes:
       - name: home-ops-agents-token
