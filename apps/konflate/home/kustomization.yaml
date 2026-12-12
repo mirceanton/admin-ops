@@ -4,4 +4,5 @@ kind: Kustomization
 
 resources:
   - ./push-secret.yaml
+  - ./agent-source-token.yaml
   - ./helm-release.yaml

@@ -11,9 +11,15 @@ spec:
     name: konflate
 
   values:
+    image:
+      repository: ghcr.io/mirceanton/konflate-home-renderer
+      digest: sha256:bbe2acc5572b3cddf293547512a0212ffb3e5553a2ebd595e0fd86120b074afa
+
     config:
       repo: github://mirceanton/home-ops
       clusterPath: apps
+      kubeVersion: "1.37.3"
+      helmApiVersions: "gateway.networking.k8s.io/v1/HTTPRoute"
       appClientId: "900136"
       logFormat: json
       statusChecks: true
@@ -26,6 +32,22 @@ spec:
             secretKeyRef:
               name: konflate-home-token
               key: password
+        - name: KONFLATE_HOME_OPS_AGENTS_TOKEN_FILE
+          value: /var/run/konflate-agents/token
+        # The adoption adds 665 objects; the default UI cap is 500.
+        - name: KONFLATE_MAX_DIFF_RESOURCES
+          value: "1000"
+
+    volumes:
+      - name: home-ops-agents-token
+        secret:
+          secretName: konflate-home-agents
+          # Keep ordinary home-ops renders available during initial ESO sync.
+          optional: true
+    volumeMounts:
+      - name: home-ops-agents-token
+        mountPath: /var/run/konflate-agents
+        readOnly: true
 
     resources:
       requests:
