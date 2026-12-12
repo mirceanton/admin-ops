@@ -18,6 +18,8 @@ spec:
     config:
       repo: github://mirceanton/home-ops
       clusterPath: apps
+      kubeVersion: "1.37.3"
+      helmApiVersions: "gateway.networking.k8s.io/v1/HTTPRoute"
       appClientId: "900136"
       logFormat: json
       statusChecks: true
