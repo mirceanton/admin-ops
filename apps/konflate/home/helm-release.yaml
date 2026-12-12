@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/mirceanton/konflate-home-renderer
-      digest: sha256:bbe2acc5572b3cddf293547512a0212ffb3e5553a2ebd595e0fd86120b074afa
+      digest: sha256:cf2f308cf5d8cfa500ed2c296be7e6513263c52f803d2b49163c78eac49f9d9a
 
     config:
       repo: github://mirceanton/home-ops
@@ -32,22 +32,11 @@ spec:
             secretKeyRef:
               name: konflate-home-token
               key: password
-        - name: KONFLATE_HOME_OPS_AGENTS_TOKEN_FILE
-          value: /var/run/konflate-agents/token
-        # The adoption adds 665 objects; the default UI cap is 500.
+        - name: KONFLATE_PRIMARY_REPO_URL
+          value: https://github.com/mirceanton/home-ops.git
+        # Raise the UI diff resource cap for large cluster renders (default 500).
         - name: KONFLATE_MAX_DIFF_RESOURCES
           value: "1000"
-
-    volumes:
-      - name: home-ops-agents-token
-        secret:
-          secretName: konflate-home-agents
-          # Keep ordinary home-ops renders available during initial ESO sync.
-          optional: true
-    volumeMounts:
-      - name: home-ops-agents-token
-        mountPath: /var/run/konflate-agents
-        readOnly: true
 
     resources:
       requests:

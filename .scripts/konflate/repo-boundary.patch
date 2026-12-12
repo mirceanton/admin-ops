@@ -1,0 +1,132 @@
+diff --git a/internal/engine/source/git/fetcher.go b/internal/engine/source/git/fetcher.go
+index 095e871..d4ce30b 100644
+--- a/internal/engine/source/git/fetcher.go
++++ b/internal/engine/source/git/fetcher.go
+@@ -114,6 +114,9 @@ func (f *operation) resolveTransport(
+ 	policyValue *sourcecache.Policy,
+ ) (gitAcquisition, error) {
+ 	policy := *policyValue
++	if skip := repoBoundarySkip(repo); skip != nil {
++		return gitAcquisition{}, skip
++	}
+ 	endpoint, err := f.validateRepo(repo, true)
+ 	if err != nil {
+ 		return gitAcquisition{}, err
+diff --git a/internal/engine/source/git/repo_boundary.go b/internal/engine/source/git/repo_boundary.go
+new file mode 100644
+index 0000000..67496d9
+--- /dev/null
++++ b/internal/engine/source/git/repo_boundary.go
+@@ -0,0 +1,50 @@
++package git
++
++import (
++	"net/url"
++	"os"
++	"strings"
++
++	"github.com/home-operations/flate/internal/engine/source"
++	"github.com/home-operations/flate/pkg/manifest"
++)
++
++// repoBoundarySkip treats a GitRepository whose URL is outside the configured
++// primary repository as an opaque boundary: it is never fetched or rendered, and
++// its consumers report a skip (a caution), never a render failure. The renderer
++// operator configures the boundary with KONFLATE_PRIMARY_REPO_URL; a PR cannot.
++// An empty value disables the boundary (upstream fetch behavior).
++//
++// The returned *source.MissingSecretError carries no Secret and no Cause, so under
++// the renderer's AllowMissingKinds=Secret policy it resolves to Omitted: the source
++// is skipped and the Kustomizations that source it are withheld as a caution.
++func repoBoundarySkip(repo *manifest.GitRepository) error {
++	primary := strings.TrimSpace(os.Getenv("KONFLATE_PRIMARY_REPO_URL"))
++	if primary == "" || repo == nil {
++		return nil
++	}
++	if sameRepoURL(repo.URL, primary) {
++		return nil
++	}
++	owner := manifest.DiagnosticFor(repo.Named(), repo)
++	return source.MissingSecretErr(owner, "",
++		"external source, not rendered: "+repo.URL+" is outside the configured repository boundary")
++}
++
++// sameRepoURL compares two git remote URLs ignoring scheme, case, a trailing
++// slash and a .git suffix. An unparseable URL is not the primary repo.
++func sameRepoURL(a, b string) bool {
++	na, ea := normalizeRepoURL(a)
++	nb, eb := normalizeRepoURL(b)
++	return ea == nil && eb == nil && na == nb
++}
++
++func normalizeRepoURL(raw string) (string, error) {
++	u, err := url.Parse(strings.TrimSpace(raw))
++	if err != nil {
++		return "", err
++	}
++	path := strings.TrimSuffix(u.Path, "/")
++	path = strings.TrimSuffix(path, ".git")
++	return strings.ToLower(u.Host) + path, nil
++}
+\ No newline at end of file
+diff --git a/internal/engine/source/git/repo_boundary_internal_test.go b/internal/engine/source/git/repo_boundary_internal_test.go
+new file mode 100644
+index 0000000..27a1655
+--- /dev/null
++++ b/internal/engine/source/git/repo_boundary_internal_test.go
+@@ -0,0 +1,54 @@
++package git
++
++import (
++	"errors"
++	"strings"
++	"testing"
++
++	"github.com/home-operations/flate/internal/engine/source"
++	"github.com/home-operations/flate/pkg/manifest"
++)
++
++func TestRepoBoundarySkip(t *testing.T) {
++	t.Setenv("KONFLATE_PRIMARY_REPO_URL", "https://github.com/mirceanton/home-ops")
++	external := &manifest.GitRepository{
++		Name: "home-ops-agents", Namespace: "ai-agents",
++		URL: "https://github.com/mirceanton/home-ops-agents.git",
++	}
++	err := repoBoundarySkip(external)
++	if err == nil {
++		t.Fatal("external source was not treated as a boundary")
++	}
++	var missing *source.MissingSecretError
++	if !errors.As(err, &missing) {
++		t.Fatalf("boundary skip is not a MissingSecretError: %T", err)
++	}
++	if missing.Secret != (manifest.NamedResource{}) || missing.Cause != nil {
++		t.Fatal("boundary skip must carry no Secret and no Cause so it resolves to Omitted")
++	}
++	if !errors.Is(err, manifest.ErrMissingSecret) {
++		t.Fatal("boundary skip must match ErrMissingSecret")
++	}
++	if got := missing.Detail; !strings.Contains(got, "external source, not rendered") {
++		t.Fatalf("boundary detail = %q", got)
++	}
++
++	// The primary repo itself (any scheme/.git/trailing-slash spelling) is not a boundary.
++	for _, self := range []string{
++		"https://github.com/mirceanton/home-ops",
++		"https://github.com/mirceanton/home-ops.git",
++		"https://github.com/mirceanton/home-ops/",
++		"ssh://git@github.com/mirceanton/home-ops.git",
++	} {
++		repo := &manifest.GitRepository{Name: "home-ops", Namespace: "flux-system", URL: self}
++		if err := repoBoundarySkip(repo); err != nil {
++			t.Fatalf("primary repo %q was treated as a boundary: %v", self, err)
++		}
++	}
++
++	// Disabled when the operator has not configured a boundary.
++	t.Setenv("KONFLATE_PRIMARY_REPO_URL", "")
++	if err := repoBoundarySkip(external); err != nil {
++		t.Fatalf("boundary fired while disabled: %v", err)
++	}
++}
+\ No newline at end of file
