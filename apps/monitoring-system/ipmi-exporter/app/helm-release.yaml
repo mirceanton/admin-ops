@@ -24,7 +24,7 @@ spec:
           ipmi-exporter:
             image:
               repository: quay.io/prometheuscommunity/ipmi-exporter
-              tag: v1.10.1
+              tag: v1.11.1
             args:
               - "--config.file"
               - "/config.yml"
