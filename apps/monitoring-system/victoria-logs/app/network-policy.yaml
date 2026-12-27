@@ -17,6 +17,13 @@ spec:
         - ipBlock: { cidr: 10.0.20.1/32 }
       ports:
         - { port: 5514, protocol: UDP }
+    #? MikroTik switches and AP, from their Management VLAN addresses
+    - from:
+        - ipBlock: { cidr: 10.0.0.4/32 } # Hex
+        - ipBlock: { cidr: 10.0.0.5/32 } # cAP
+        - ipBlock: { cidr: 10.0.0.6/32 } # CRS310
+      ports:
+        - { port: 5514, protocol: UDP }
     #? TrueNAS, from its Storage VLAN address (where its default gateway is)
     - from:
         - ipBlock: { cidr: 10.255.255.245/32 }
