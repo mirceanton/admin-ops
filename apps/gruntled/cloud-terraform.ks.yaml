@@ -5,8 +5,6 @@ kind: Kustomization
 metadata:
   name: gruntled-cloud-terraform
 spec:
-  #? not rolled out yet: delete this line once its 1Password item exists
-  suspend: true
   interval: 10m
   prune: true
   wait: true
