@@ -13,3 +13,4 @@ resources:
   - ./raspberry-pi
   - ./truenas
   - ./silence-operator
+  - ./victoria-logs

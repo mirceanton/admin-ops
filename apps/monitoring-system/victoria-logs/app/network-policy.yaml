@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? Neither syslog nor the HTTP API has authentication, so only known clients get in.
+#? A new syslog sender has to be added here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: victoria-logs
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: victoria-logs
+  policyTypes: [Ingress, Egress]
+  ingress:
+    #? RB5009, from its address on the Utils VLAN
+    - from:
+        - ipBlock: { cidr: 10.0.20.1/32 }
+      ports:
+        - { port: 5514, protocol: UDP }
+    #? TrueNAS, from its Storage VLAN address (where its default gateway is)
+    - from:
+        - ipBlock: { cidr: 10.255.255.245/32 }
+      ports:
+        - { port: 5514, protocol: TCP }
+    - from:
+        - podSelector:
+            matchLabels: { app: grafana }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: prometheus }
+      ports:
+        - { port: 9428, protocol: TCP }
+  egress: []
