@@ -12,8 +12,10 @@ spec:
       app.kubernetes.io/instance: victoria-logs
   policyTypes: [Ingress, Egress]
   ingress:
-    #? RB5009, from its address on the Utils VLAN
+    #? RB5009, moving from its Utils VLAN address to its Management VLAN one like the other devices.
+    #? The Utils one can go once mikrotik-terraform sends from 10.0.0.1.
     - from:
+        - ipBlock: { cidr: 10.0.0.1/32 }
         - ipBlock: { cidr: 10.0.20.1/32 }
       ports:
         - { port: 5514, protocol: UDP }
