@@ -1,0 +1,73 @@
+---
+#? LogsQL alerting rules, evaluated by vmalert against VictoriaLogs and sent to Alertmanager.
+#? The _time filter in each query is how far back it looks.
+groups:
+  - name: syslog
+    type: vlogs
+    interval: 1m
+    rules:
+      #? Failed logins have their own alert below.
+      - alert: SyslogErrors
+        expr: >-
+          _time:10m !level:in(debug, info, notice, warning)
+          !(i("login failure") or i("authentication failure") or i("failed password"))
+          | stats by (hostname, app_name, level) count() as logs
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.hostname }} is logging errors"
+          description: >-
+            {{ $value }} {{ $labels.level }} message(s) from {{ $labels.app_name }}
+            on {{ $labels.hostname }} in the last 10 minutes.
+          dashboard: "https://grafana.admin.mirceanton.com/d/syslog?var-host={{ $labels.hostname }}&var-level={{ $labels.level }}"
+
+      #? systemd logs the excluded message all day; it needs no action.
+      - alert: SyslogRepeatedWarnings
+        expr: >-
+          _time:15m hostname:=truenas level:=warning
+          !"Cannot find unit for notify message"
+          | stats by (hostname, app_name) count() as logs
+          | filter logs:>=5
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.hostname }} keeps logging warnings"
+          description: >-
+            {{ $value }} warnings from {{ $labels.app_name }}
+            on {{ $labels.hostname }} in the last 15 minutes.
+          dashboard: "https://grafana.admin.mirceanton.com/d/syslog?var-host={{ $labels.hostname }}&var-level=warning"
+
+      #? RouterOS says "login failure", PAM "authentication failure" and sshd "Failed password".
+      - alert: SyslogLoginFailure
+        expr: >-
+          _time:10m
+          (i("login failure") or i("authentication failure") or i("failed password"))
+          | stats by (hostname) count() as logs
+        labels:
+          severity: warning
+        annotations:
+          summary: "Failed login on {{ $labels.hostname }}"
+          description: "{{ $value }} failed login message(s) on {{ $labels.hostname }} in the last 10 minutes."
+          dashboard: "https://grafana.admin.mirceanton.com/d/syslog?var-host={{ $labels.hostname }}&var-search=failure%20or%20failed"
+
+      #? One rule per device: a device without logs has no hostname to group by.
+      - alert: SyslogSilent
+        expr: _time:30m hostname:=RB5009 | stats count() as logs | filter logs:0
+        for: 5m
+        labels:
+          hostname: RB5009
+          severity: warning
+        annotations:
+          summary: "No logs from RB5009"
+          description: "RB5009 has sent no logs for over 30 minutes. It normally logs every few minutes."
+
+      #? A scheduled task on the NAS logs every 10 minutes.
+      - alert: SyslogSilent
+        expr: _time:1h hostname:=truenas | stats count() as logs | filter logs:0
+        for: 5m
+        labels:
+          hostname: truenas
+          severity: warning
+        annotations:
+          summary: "No logs from truenas"
+          description: "TrueNAS has sent no logs for over an hour. It normally logs every 10 minutes."

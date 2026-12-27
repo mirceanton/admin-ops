@@ -1,0 +1,85 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: vmalert
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: vmalert
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      vmalert:
+        annotations:
+          reloader.stakater.com/auto: "true"
+
+        containers:
+          app:
+            image:
+              repository: docker.io/victoriametrics/vmalert
+              tag: v1.159.0
+            args:
+              - -rule=/rules/*.yaml
+              - -datasource.url=http://victoria-logs-http:9428
+              - -notifier.url=http://alertmanager-operated:9093
+              - -external.url=https://grafana.admin.mirceanton.com
+              - -external.alert.source=d/syslog
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /health, port: 8880 }
+              readiness: *probe
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+
+    service:
+      vmalert:
+        controller: vmalert
+        ports:
+          http:
+            port: 8880
+
+    serviceMonitor:
+      vmalert:
+        serviceName: vmalert
+        endpoints:
+          - port: http
+            scheme: http
+            path: /metrics
+            interval: 1m
+            scrapeTimeout: 30s
+
+    persistence:
+      rules:
+        type: configMap
+        name: vmalert-rules
+        globalMounts:
+          - path: /rules
+            readOnly: true

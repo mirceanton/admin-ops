@@ -27,6 +27,8 @@ spec:
             matchLabels: { app: grafana }
         - podSelector:
             matchLabels: { app.kubernetes.io/name: prometheus }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: vmalert }
       ports:
         - { port: 9428, protocol: TCP }
   egress: []
