@@ -62,6 +62,12 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: github-runners }
       ports:
         - { port: 80, protocol: TCP }
+    #? Terragrunt's 1Password provider, also with a token per repo.
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: gruntled }
+      ports:
+        - { port: 80, protocol: TCP }
   egress:
     - to:
         - ipBlock:

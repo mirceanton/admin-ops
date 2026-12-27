@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ${APP}
+spec:
+  groups:
+    - name: gruntled-${APP}
+      rules:
+        - alert: GruntledDown
+          expr: absent(up{job="${APP}"} == 1)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "gruntled for ${APP} is down"
+            description: "Its pull requests are not being planned."
+
+        - alert: GruntledNotPolling
+          expr: time() - gruntled_last_successful_poll_timestamp_seconds{job="${APP}"} > 900
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "gruntled for ${APP} cannot list pull requests"
+            description: "Check the server's logs, the GitHub App and its key."
+
+        - alert: GruntledVolumeFull
+          expr: gruntled_volume_full{job="${APP}"} == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "A volume of gruntled for ${APP} is full"
+            description: "No new plans start until there is space again."
