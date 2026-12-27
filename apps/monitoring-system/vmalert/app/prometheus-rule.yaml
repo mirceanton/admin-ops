@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/monitoring.coreos.com/prometheusrule_v1.json
+#? Without these, broken log alerting looks the same as having nothing to report.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: vmalert
+spec:
+  groups:
+    - name: vmalert
+      rules:
+        - alert: VmalertDown
+          expr: absent(up{job="vmalert"} == 1)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "vmalert is down"
+            description: "Alerts based on logs are not being evaluated."
+
+        - alert: VmalertRuleErrors
+          expr: sum by (alertname) (increase(vmalert_alerting_rules_errors_total{job="vmalert"}[10m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "vmalert cannot evaluate a log alert"
+            description: "Check the vmalert logs, and that VictoriaLogs is reachable."
+
+        - alert: VmalertNotificationsFailing
+          expr: sum(increase(vmalert_alerts_send_errors_total{job="vmalert"}[10m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "vmalert cannot reach Alertmanager"
+            description: "Alerts based on logs are firing but are not being delivered."
