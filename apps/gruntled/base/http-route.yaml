@@ -5,12 +5,15 @@ kind: HTTPRoute
 metadata:
   name: ${APP}
 spec:
-  hostnames: ["gruntled-${APP}.admin.mirceanton.com"]
+  #? every repo has its own path, which gruntled knows from GRUNTLED_PUBLIC_URL, so nothing rewrites it
+  hostnames: ["gruntled.admin.mirceanton.com"]
   parentRefs:
     - name: envoy-internal
       namespace: network-system
       sectionName: https
   rules:
-    - backendRefs:
+    - matches:
+        - path: { type: PathPrefix, value: "/${APP}" }
+      backendRefs:
         - name: ${APP}
           port: 8080

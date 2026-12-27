@@ -37,7 +37,7 @@ spec:
           results:
             image: &image
               repository: ghcr.io/mirceanton/gruntled
-              tag: v0.1.0@sha256:1662bd4e4b4862d57139af02c56b4dcf2140c692c1f441073ae6f7242703f829
+              tag: v0.2.0@sha256:2167bf68099e9d3c5ac64b687e9480f80dd3eaa399aedcaebf833b161ddf3011
             command: ["mkdir", "-p", "/data/results"]
             securityContext: &securityContext
               allowPrivilegeEscalation: false
@@ -52,7 +52,7 @@ spec:
             env:
               GRUNTLED_REPO: mirceanton/${APP}
               GRUNTLED_GITHUB_APP_ID: "900136"
-              GRUNTLED_PUBLIC_URL: &url https://gruntled-${APP}.admin.mirceanton.com
+              GRUNTLED_PUBLIC_URL: &url https://gruntled.admin.mirceanton.com/${APP}
               GRUNTLED_INFRA_PATHS: ${INFRA_PATHS}
               HOME: /tmp
             probes:

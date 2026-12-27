@@ -13,7 +13,7 @@ spec:
     standardFlowEnabled: true
     directAccessGrantsEnabled: false
     serviceAccountsEnabled: false
-    redirectUris: ["https://gruntled-${APP}.admin.mirceanton.com/oauth2/callback"]
+    redirectUris: ["https://gruntled.admin.mirceanton.com/${APP}/oauth2/callback"]
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
@@ -50,5 +50,5 @@ spec:
         - { group: gateway.envoyproxy.io, kind: Backend, name: "${APP}-keycloak", port: 443 }
     clientID: gruntled-${APP}
     clientSecret: { name: "${APP}-oidc" }
-    redirectURL: https://gruntled-${APP}.admin.mirceanton.com/oauth2/callback
-    logoutPath: /oauth2/logout
+    redirectURL: https://gruntled.admin.mirceanton.com/${APP}/oauth2/callback
+    logoutPath: /${APP}/oauth2/logout
