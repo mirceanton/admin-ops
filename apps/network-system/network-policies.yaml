@@ -228,7 +228,7 @@ spec:
       ports:
         - { port: 6443, protocol: TCP }
     - to:
-        - ipBlock: { cidr: 10.0.20.1/32 }
+        - ipBlock: { cidr: 10.0.0.1/32 }
       ports:
         - { port: 443, protocol: TCP }
 ---
