@@ -130,7 +130,7 @@ spec:
               - {
                   key: kubernetes.io/metadata.name,
                   operator: In,
-                  values: [network-system, registry, onepassword, auth]
+                  values: [network-system, registry, onepassword, auth, garage]
                 }
           podSelector:
             matchLabels:
