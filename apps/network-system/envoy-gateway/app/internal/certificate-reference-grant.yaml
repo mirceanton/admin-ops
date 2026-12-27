@@ -6,6 +6,7 @@ metadata:
 spec:
   from:
     - { group: gateway.networking.k8s.io, kind: Gateway, namespace: auth }
+    - { group: gateway.networking.k8s.io, kind: Gateway, namespace: garage }
     - { group: gateway.networking.k8s.io, kind: Gateway, namespace: onepassword }
     - { group: gateway.networking.k8s.io, kind: Gateway, namespace: registry }
   to:

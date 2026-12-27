@@ -1,0 +1,22 @@
+# https://garagehq.deuxfleurs.fr/documentation/reference-manual/configuration/
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+
+# Slower than lmdb, but survives an unclean shutdown better. The volume is remote, so that can happen.
+db_engine = "sqlite"
+metadata_auto_snapshot_interval = "6h"
+
+# A single node: redundancy comes from the NAS pool.
+replication_factor = 1
+compression_level = 3
+
+# The RPC secret and admin token come from the environment.
+rpc_bind_addr = "0.0.0.0:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+[s3_api]
+s3_region = "us-east-1"
+api_bind_addr = "0.0.0.0:3900"
+
+[admin]
+api_bind_addr = "0.0.0.0:3903"

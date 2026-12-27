@@ -20,6 +20,7 @@ This cluster runs on one ZimaBoard, separately from [home-ops](https://github.co
 | [Keycloak](https://www.keycloak.org/)                                                                             | Single sign-on, for the admin tools here and for the home cluster                       | `auth.admin.mirceanton.com`                                              |
 | [1Password Connect](https://developer.1password.com/docs/connect/)                                                | Serves secrets from 1Password to this and other clusters                                | `op.admin.mirceanton.com`                                                |
 | [Zot](https://zotregistry.dev/)                                                                                   | Pull-through cache for public container registries                                      | `registry.admin.mirceanton.com`                                          |
+| [Garage](https://garagehq.deuxfleurs.fr/)                                                                         | S3 storage for the backups of the home cluster, on iSCSI volumes from the NAS           | `s3.admin.mirceanton.com`                                                |
 | [Renovate](https://docs.renovatebot.com/)                                                                         | Dependency updates for all my GitHub repositories                                       | `renovate.admin.mirceanton.com`                                          |
 | Konflate                                                                                                          | Previews what a pull request changes in the admin, home and public clusters             | `konflate.admin.mirceanton.com`                                          |
 | [gruntled](https://github.com/mirceanton/gruntled)                                                                | Plans pull requests in my Terragrunt repositories and keeps the full plans private      | `gruntled.admin.mirceanton.com/<repository>`                             |
@@ -60,7 +61,7 @@ To add an app, create that folder and list it in `apps/<namespace>/kustomization
 | **Networking** | Flannel with enforced NetworkPolicies, MetalLB (layer 2), Envoy Gateway                                    |
 | **DNS, TLS**   | external-dns (writes records to the MikroTik router), cert-manager (Let's Encrypt through Cloudflare DNS)  |
 | **Secrets**    | External Secrets Operator with 1Password; SOPS and age for the few secrets needed before that works        |
-| **Storage**    | OpenEBS ZFS on the node's own disks, snapshot-controller                                                   |
+| **Storage**    | OpenEBS ZFS on the node's own disks, iSCSI volumes from the NAS for Garage, snapshot-controller            |
 | **Databases**  | CloudNativePG (Postgres for Keycloak, backed up twice a day to S3 storage), Dragonfly (cache for Renovate) |
 
 Services that other networks use have their own load balancer address, so the firewall can open just that one. The addresses are in [`l2.yaml`](apps/network-system/metallb/config/l2.yaml).

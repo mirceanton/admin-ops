@@ -1,0 +1,34 @@
+---
+#? A zvol on the NAS, created by truenas-terraform (terraform/truenas/iscsi.tofu).
+#? XFS is what Garage recommends for its data. "discard" gives deleted space back to the pool.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: garage-data
+spec:
+  capacity:
+    storage: 500Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [discard, noatime]
+  claimRef:
+    name: garage-data
+    namespace: garage
+  iscsi:
+    targetPortal: 10.255.255.245:3260
+    iqn: iqn.2005-10.org.freenas.ctl:admin-garage-data
+    lun: 0
+    fsType: xfs
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: garage-data
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: garage-data
+  resources:
+    requests:
+      storage: 500Gi

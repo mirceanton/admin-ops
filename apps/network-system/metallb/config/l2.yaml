@@ -43,8 +43,16 @@ spec:
   addresses: [10.0.20.21/32]
 ---
 apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: envoy-garage
+spec:
+  autoAssign: false
+  addresses: [10.0.20.22/32]
+---
+apiVersion: metallb.io/v1beta1
 kind: L2Advertisement
 metadata:
   name: envoy-internal
 spec:
-  ipAddressPools: [envoy-internal, envoy-op, envoy-registry, envoy-keycloak, syslog]
+  ipAddressPools: [envoy-internal, envoy-op, envoy-registry, envoy-keycloak, syslog, envoy-garage]

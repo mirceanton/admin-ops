@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
+#? No compression, unlike the other gateways: it would change the ETags that S3 clients verify.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: default-backend-policy
+spec:
+  # Apply this policy to all Gateway resources in the namespace
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+
+  # Enable TCP keepalive to prevent idle connections from being dropped
+  # by intermediate network devices (firewalls, NAT, load balancers)
+  tcpKeepalive: {}
+
+  # Disable request timeout (0s = unlimited): backups upload large objects
+  timeout:
+    http:
+      requestTimeout: 0s
