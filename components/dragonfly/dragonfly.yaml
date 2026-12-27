@@ -32,7 +32,7 @@ spec:
     dir: /dragonfly/snapshots
     persistentVolumeClaimSpec:
       accessModes: [ReadWriteOnce]
-      storageClassName: ${DRAGONFLY_SNAPSHOT_STORAGE_CLASS:=openebs-zfs-cache}
+      storageClassName: ${DRAGONFLY_SNAPSHOT_STORAGE_CLASS:=openebs-zfs}
       resources:
         requests:
           storage: "${DRAGONFLY_MEMORY_LIMIT:=512Mi}"
