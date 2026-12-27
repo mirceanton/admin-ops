@@ -42,6 +42,26 @@ spec:
         - { port: 443, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? Zot signs web UI users in through Keycloak's gateway.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: zot-oidc
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/instance: zot }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ ipBlock: { cidr: 10.0.20.20/32 } }]
+      ports: [{ port: 443, protocol: TCP }]
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: auth }
+          podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
+      ports: [{ port: 10443, protocol: TCP }]
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? The dedicated registry gateway can reach xDS and the Zot backend only.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

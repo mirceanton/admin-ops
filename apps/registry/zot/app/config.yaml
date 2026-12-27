@@ -15,10 +15,24 @@ storage:
 http:
   address: 0.0.0.0
   port: "5000"
+  externalUrl: https://registry.admin.mirceanton.com
   compat: [docker2s2]
   auth:
+    #? TLS ends at the gateway, so Zot can't tell that its cookies need the Secure flag.
+    secureSession: true
+    #? The clusters pull with these static accounts; they don't depend on Keycloak.
     htpasswd:
       path: /etc/zot-auth/htpasswd
+    #? Web UI sign-in. Every user of the admin realm gets the default read-only policy below.
+    openid:
+      providers:
+        oidc:
+          name: Keycloak
+          issuer: https://auth.admin.mirceanton.com/realms/admin
+          credentialsFile: /etc/zot-oidc/credentials.json
+          scopes: [openid, profile, email]
+          claimMapping:
+            username: preferred_username
   accessControl:
     repositories:
       "**":

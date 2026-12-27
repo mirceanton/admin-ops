@@ -73,6 +73,12 @@ spec:
         globalMounts:
           - path: /etc/zot-auth
             readOnly: true
+      oidc:
+        type: secret
+        name: zot-oidc
+        globalMounts:
+          - path: /etc/zot-oidc
+            readOnly: true
       tmp:
         type: emptyDir
         globalMounts:
