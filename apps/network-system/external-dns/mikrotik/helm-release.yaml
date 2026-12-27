@@ -50,7 +50,7 @@ spec:
             value: info
 
           - name: MIKROTIK_BASEURL
-            value: "https://10.0.20.1:443" #? the router's address on the utils VLAN
+            value: "https://10.0.0.1:443" #? the router's Management address
           - name: MIKROTIK_SKIP_TLS_VERIFY
             value: "true"
           - name: MIKROTIK_DEFAULT_COMMENT
