@@ -33,9 +33,18 @@ spec:
   autoAssign: false
   addresses: [10.0.20.20/32]
 ---
+#? Syslog for devices outside the cluster (victoria-logs)
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: syslog
+spec:
+  autoAssign: false
+  addresses: [10.0.20.21/32]
+---
 apiVersion: metallb.io/v1beta1
 kind: L2Advertisement
 metadata:
   name: envoy-internal
 spec:
-  ipAddressPools: [envoy-internal, envoy-op, envoy-registry, envoy-keycloak]
+  ipAddressPools: [envoy-internal, envoy-op, envoy-registry, envoy-keycloak, syslog]
