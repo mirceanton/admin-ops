@@ -104,6 +104,21 @@ spec:
           metrics:
             port: 8081
 
+    #? every repo has its own path, which gruntled knows from GRUNTLED_PUBLIC_URL, so nothing rewrites it
+    route:
+      gruntled:
+        hostnames: ["gruntled.admin.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+            sectionName: https
+        rules:
+          - matches:
+              - path: { type: PathPrefix, value: "/${APP}" }
+            backendRefs:
+              - identifier: gruntled
+                port: http
+
     serviceMonitor:
       gruntled:
         serviceName: ${APP}
