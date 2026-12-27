@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./app.ks.yaml
   - ./credentials.ks.yaml
+  - ./oidc.ks.yaml
