@@ -3,7 +3,18 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
+  - ./grafana-dashboard.yaml
   - ./grafana-datasource.yaml
   - ./helm-release.yaml
   - ./network-policy.yaml
   - ./oci-repository.yaml
+
+configMapGenerator:
+  - name: syslog-dashboard
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        #? the dashboard has its own ${} placeholders
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - dashboard.json
