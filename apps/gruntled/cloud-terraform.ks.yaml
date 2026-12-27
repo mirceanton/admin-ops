@@ -13,6 +13,9 @@ spec:
   targetNamespace: gruntled
 
   path: ./apps/gruntled/cloud-terraform
+  components:
+    - ../../../components/keycloak-client/
+    - ../../../components/oidc/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -22,6 +25,9 @@ spec:
     substitute:
       APP: cloud-terraform
       INFRA_PATHS: root.hcl,infrastructure/**,modules/**
+      OIDC_CLIENT_ID: gruntled-cloud-terraform
+      OIDC_HOST: gruntled.admin.mirceanton.com
+      OIDC_PATH: /cloud-terraform
 
   dependsOn:
     - name: external-secrets-operator-cluster-secret-store

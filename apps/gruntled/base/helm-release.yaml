@@ -71,7 +71,7 @@ spec:
                 memory: 512Mi
             securityContext: *securityContext
 
-          #? Has no login of its own, see oidc.yaml.
+          #? Has no login of its own, see the oidc component.
           ui:
             image: *image
             args: ["ui"]
