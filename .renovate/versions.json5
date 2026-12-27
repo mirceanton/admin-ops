@@ -76,6 +76,12 @@
       "automerge": false
     },
     {
+      "description": "gruntled holds infrastructure credentials, and a new version can add applies or change defaults, so open a PR and let a human read the release notes first. My own images also skip the release-age cooldown",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/mirceanton/gruntled"],
+      "automerge": false
+    },
+    {
       "description": "Minecraft server version bumps upgrade the world in place (there's no going back) and can break plugins, so never automerge them",
       "matchDatasources": ["custom.papermc"],
       "automerge": false

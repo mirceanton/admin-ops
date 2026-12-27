@@ -1,0 +1,165 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ${APP}
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: ${APP}
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+      terminationGracePeriodSeconds: 900
+
+    controllers:
+      gruntled:
+        #? two servers must never share a volume
+        replicas: 1
+        strategy: Recreate
+
+        initContainers:
+          #? the UI mounts this directory as a subPath, so it has to exist first
+          results:
+            image: &image
+              repository: ghcr.io/mirceanton/gruntled
+              tag: v0.1.0@sha256:1662bd4e4b4862d57139af02c56b4dcf2140c692c1f441073ae6f7242703f829
+            command: ["mkdir", "-p", "/data/results"]
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+        containers:
+          #? Only plans pull requests. It reads its secrets again before every run, so it needs no reloader.
+          serve:
+            image: *image
+            args: ["serve"]
+            env:
+              GRUNTLED_REPO: mirceanton/${APP}
+              GRUNTLED_GITHUB_APP_ID: "900136"
+              GRUNTLED_PUBLIC_URL: &url https://gruntled-${APP}.admin.mirceanton.com
+              GRUNTLED_INFRA_PATHS: ${INFRA_PATHS}
+              HOME: /tmp
+            probes:
+              #? no readiness probe, so that the UI stays reachable when only the server has a problem
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec: { command: ["gruntled", "health", "serve"] }
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+            #? No memory limit: if a plan went over it, the kernel could kill gruntled itself. The request is a guess.
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+            securityContext: *securityContext
+
+          #? Has no login of its own, see oidc.yaml.
+          ui:
+            image: *image
+            args: ["ui"]
+            env:
+              GRUNTLED_PUBLIC_URL: *url
+              TZ: Europe/Bucharest
+            probes:
+              liveness: &uiProbe
+                enabled: true
+                custom: true
+                spec:
+                  exec: { command: ["gruntled", "health", "ui"] }
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+              readiness: *uiProbe
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 512Mi
+            securityContext: *securityContext
+
+    service:
+      gruntled:
+        controller: gruntled
+        ports:
+          http:
+            port: 8080
+          metrics:
+            port: 8081
+
+    serviceMonitor:
+      gruntled:
+        serviceName: ${APP}
+        endpoints:
+          - port: metrics
+            scheme: http
+            path: /metrics
+            interval: 1m
+            scrapeTimeout: 30s
+
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        storageClass: openebs-zfs
+        accessMode: ReadWriteOnce
+        size: 10Gi
+        retain: true
+        advancedMounts:
+          gruntled:
+            results:
+              - path: /data
+            serve:
+              - path: /data
+            ui:
+              - path: /data/results
+                subPath: results
+                readOnly: true
+      #? saved plans contain secrets in plain text, so they must stay in memory
+      scratch:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 512Mi
+        advancedMounts:
+          gruntled:
+            serve:
+              - path: /scratch
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          gruntled:
+            serve:
+              - path: /tmp
+      github-app:
+        type: secret
+        name: ${APP}-github-app
+        advancedMounts:
+          gruntled:
+            serve:
+              - path: /secrets/app
+                readOnly: true
+      #? one file for each environment variable of Terragrunt
+      terragrunt:
+        type: secret
+        name: ${APP}-terragrunt
+        advancedMounts:
+          gruntled:
+            serve:
+              - path: /secrets/terragrunt
+                readOnly: true

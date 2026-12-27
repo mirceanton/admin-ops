@@ -69,6 +69,11 @@ spec:
         - { port: 8080, protocol: TCP }
     - to:
         - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: gruntled }
+      ports:
+        - { port: 8080, protocol: TCP }
+    - to:
+        - namespaceSelector:
             matchLabels: { kubernetes.io/metadata.name: auth }
           podSelector:
             matchLabels: { app.kubernetes.io/instance: keycloak, app.kubernetes.io/name: keycloak }

@@ -1,0 +1,54 @@
+---
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: KeycloakClient
+metadata:
+  name: ${APP}
+spec:
+  clusterRealmRef: { name: admin }
+  clientId: gruntled-${APP}
+  clientSecretRef: { create: true, name: "${APP}-oidc", clientIdKey: client-id, clientSecretKey: client-secret }
+  definition:
+    protocol: openid-connect
+    publicClient: false
+    standardFlowEnabled: true
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    redirectUris: ["https://gruntled-${APP}.admin.mirceanton.com/oauth2/callback"]
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: ${APP}-keycloak
+spec:
+  endpoints:
+    - fqdn: { hostname: auth.admin.mirceanton.com, port: 443 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: ${APP}-keycloak
+spec:
+  targetRefs:
+    - { group: gateway.envoyproxy.io, kind: Backend, name: "${APP}-keycloak" }
+  validation:
+    hostname: auth.admin.mirceanton.com
+    wellKnownCACertificates: System
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: ${APP}-oidc
+spec:
+  targetRefs:
+    - { group: gateway.networking.k8s.io, kind: HTTPRoute, name: "${APP}" }
+  oidc:
+    provider:
+      issuer: https://auth.admin.mirceanton.com/realms/admin
+      authorizationEndpoint: https://auth.admin.mirceanton.com/realms/admin/protocol/openid-connect/auth
+      tokenEndpoint: https://auth.admin.mirceanton.com/realms/admin/protocol/openid-connect/token
+      backendRefs:
+        - { group: gateway.envoyproxy.io, kind: Backend, name: "${APP}-keycloak", port: 443 }
+    clientID: gruntled-${APP}
+    clientSecret: { name: "${APP}-oidc" }
+    redirectURL: https://gruntled-${APP}.admin.mirceanton.com/oauth2/callback
+    logoutPath: /oauth2/logout

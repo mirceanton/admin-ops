@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gruntled-mikrotik-terraform
+spec:
+  #? not rolled out yet: delete this line once its 1Password item exists
+  suspend: true
+  interval: 10m
+  prune: true
+  wait: true
+  targetNamespace: gruntled
+
+  path: ./apps/gruntled/mikrotik-terraform
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+
+  postBuild:
+    substitute:
+      APP: mikrotik-terraform
+      INFRA_PATHS: root.hcl,infrastructure/**,modules/**
+
+  dependsOn:
+    - name: external-secrets-operator-cluster-secret-store
+      namespace: security-system
+    - name: openebs
+      namespace: storage-system
+    - name: keycloak
+      namespace: auth
+    #? provides the ServiceMonitor and PrometheusRule CRDs
+    - name: kube-prometheus-stack
+      namespace: monitoring-system
