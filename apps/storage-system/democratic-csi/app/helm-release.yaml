@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+#? Mounts iSCSI volumes that already exist on the NAS. Talos isolates the kubelet from the iSCSI
+#? daemon (workloadIsolation), so Kubernetes' built-in "iscsi" volumes don't work here.
+#? It never creates volumes, so it needs no controller and no access to the TrueNAS API.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: democratic-csi
+spec:
+  interval: 10m
+  chart:
+    spec:
+      chart: democratic-csi
+      version: 0.15.1
+      sourceRef:
+        kind: HelmRepository
+        name: democratic-csi
+
+  values:
+    csiDriver:
+      name: org.democratic-csi.node-manual
+      attachRequired: false #? Attaching is the controller's job, and there is none
+
+    controller:
+      enabled: false
+
+    driver:
+      config:
+        driver: node-manual
+
+    node:
+      driver:
+        image:
+          registry: ghcr.io/democratic-csi/democratic-csi
+          tag: v1.9.5
+        resources:
+          requests:
+            cpu: 10m
+            memory: 96Mi
+          limits:
+            memory: 512Mi

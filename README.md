@@ -56,13 +56,13 @@ To add an app, create that folder and list it in `apps/<namespace>/kustomization
 
 ## ☸️ Platform
 
-| Area           | Components                                                                                                 |
-| -------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Networking** | Flannel with enforced NetworkPolicies, MetalLB (layer 2), Envoy Gateway                                    |
-| **DNS, TLS**   | external-dns (writes records to the MikroTik router), cert-manager (Let's Encrypt through Cloudflare DNS)  |
-| **Secrets**    | External Secrets Operator with 1Password; SOPS and age for the few secrets needed before that works        |
-| **Storage**    | OpenEBS ZFS on the node's own disks, iSCSI volumes from the NAS for Garage, snapshot-controller            |
-| **Databases**  | CloudNativePG (Postgres for Keycloak, backed up twice a day to S3 storage), Dragonfly (cache for Renovate) |
+| Area           | Components                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Networking** | Flannel with enforced NetworkPolicies, MetalLB (layer 2), Envoy Gateway                                          |
+| **DNS, TLS**   | external-dns (writes records to the MikroTik router), cert-manager (Let's Encrypt through Cloudflare DNS)        |
+| **Secrets**    | External Secrets Operator with 1Password; SOPS and age for the few secrets needed before that works              |
+| **Storage**    | OpenEBS ZFS on the node's own disks, iSCSI volumes from the NAS for Garage (democratic-csi), snapshot-controller |
+| **Databases**  | CloudNativePG (Postgres for Keycloak, backed up twice a day to S3 storage), Dragonfly (cache for Renovate)       |
 
 Services that other networks use have their own load balancer address, so the firewall can open just that one. The addresses are in [`l2.yaml`](apps/network-system/metallb/config/l2.yaml).
 

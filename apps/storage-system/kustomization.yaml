@@ -7,5 +7,6 @@ namespace: storage-system
 resources:
   - ./namespace.yaml
   - ./network-policies.yaml
+  - ./democratic-csi
   - ./openebs
   - ./snapshot-controller

@@ -30,7 +30,7 @@ spec:
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? S3 for the gateway and the bucket job. The admin port also serves the metrics.
-#? The kubelet mounts the iSCSI volumes, so Garage itself needs no egress.
+#? The CSI driver mounts the iSCSI volumes, so Garage itself needs no egress.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
