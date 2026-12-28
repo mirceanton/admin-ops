@@ -9,6 +9,7 @@ resources:
   - ./kube-prometheus-stack
   - ./grafana
   - ./mikrotik-exporter
+  - ./mikrotik-mcp
   - ./ipmi-exporter
   - ./raspberry-pi
   - ./truenas
