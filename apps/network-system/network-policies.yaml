@@ -113,6 +113,13 @@ spec:
         - { port: 3000, protocol: TCP }
     - to:
         - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/instance: hermano }
+      ports:
+        - { port: 8080, protocol: TCP }
+    - to:
+        - namespaceSelector:
             matchLabels: { kubernetes.io/metadata.name: garage }
           podSelector:
             matchLabels: { app.kubernetes.io/instance: garage, app.kubernetes.io/name: garage }
