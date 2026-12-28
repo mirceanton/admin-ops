@@ -7,8 +7,8 @@ metadata:
 spec:
   clusterRef: { name: garage }
   deletionPolicy: Retain
-  #? The bucket is older than the operator. Remove this when rebuilding Garage from nothing.
-  bucketId: 18fa2d778cb921c3ea3bb516842f5e9dca976286d1d8eb73e3c1a992a98006c0
+  #? The bucket was restored from the Backblaze copy, not made by the operator. Remove this when rebuilding Garage from nothing.
+  bucketId: 1d3d3678814752a69499aad5f45f3a4fced75e5d2a4caf4ffceb13d899a158e9
 ---
 apiVersion: garage.rajsingh.info/v1beta1
 kind: GarageBucket
@@ -17,7 +17,7 @@ metadata:
 spec:
   clusterRef: { name: garage }
   deletionPolicy: Retain
-  bucketId: 35f4813a803147b005088952ea52fb0c2d468400fe979a32e34f05b37d0a189e
+  bucketId: 46fad399c7d9de6f39ae5bc83f0691a8387439fde7f93ba442c49fab6fd9fb5d
 ---
 #? Deleting this revokes the key. Re-creating it makes a new one, which reaches 1Password by itself.
 apiVersion: garage.rajsingh.info/v1beta1

@@ -17,13 +17,13 @@ spec:
     namespace: garage
   csi:
     driver: org.democratic-csi.node-manual
-    volumeHandle: admin-garage-metadata
+    volumeHandle: garage-metadata
     fsType: xfs
     volumeAttributes:
       node_attach_driver: iscsi
       provisioner_driver: node-manual
       portal: 10.255.255.245:3260
-      iqn: iqn.2005-10.org.freenas.ctl:admin-garage-metadata
+      iqn: iqn.2005-10.org.freenas.ctl:garage-metadata
       lun: "0"
 ---
 apiVersion: v1
