@@ -1,0 +1,87 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hermano
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: hermano
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: alertmanager }
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: network-system }
+          podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-internal }
+      ports:
+        - { port: 8080, protocol: TCP }
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    #? The LLM and the MCP servers
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: codex-proxy }
+      ports:
+        - { port: 18080, protocol: TCP }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: github-mcp }
+      ports:
+        - { port: 8083, protocol: TCP }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: grafana-mcp }
+      ports:
+        - { port: 8000, protocol: TCP }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: mikrotik-mcp }
+      ports:
+        - { port: 8000, protocol: TCP }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: truenas-mcp }
+      ports:
+        - { port: 8080, protocol: TCP }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: flux-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/instance: flux-mcp }
+      ports:
+        - { port: 9090, protocol: TCP }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: alertmanager }
+      ports:
+        - { port: 9093, protocol: TCP }
+    #? Keycloak, through its gateway
+    - to:
+        - ipBlock: { cidr: 10.0.20.20/32 }
+      ports:
+        - { port: 443, protocol: TCP }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: auth }
+          podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-keycloak }
+      ports:
+        - { port: 10443, protocol: TCP }
+    #? Pushover
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { port: 443, protocol: TCP }

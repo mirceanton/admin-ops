@@ -1,0 +1,147 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hermano
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: hermano
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      hermano:
+        #? One instance per database: a second would continue the same runs.
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+
+        containers:
+          app:
+            image:
+              repository: ghcr.io/mirceanton/hermano
+              tag: v4.2.0
+            env:
+              #? LLM, MCP servers and agent profile (./files/config.yaml)
+              HERMANO_CONFIG_FILE: /config/config.yaml
+              HERMANO_PUBLIC_URL: https://hermano.admin.mirceanton.com
+              #? A fix (diagnose, PR, merge, verify) takes more than the default of 1M, which counts the whole
+              #? conversation again on every turn.
+              HERMANO_MAX_TOKENS: "2000000"
+
+              #? Finds alerts whose "resolved" notification got lost
+              HERMANO_ALERTMANAGER_URL: http://alertmanager-operated:9093
+              HERMANO_ALERTMANAGER_RECONCILE_INTERVAL_MS: "300000"
+              HERMANO_WEBHOOK_SHARED_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermano-webhook
+                    key: password
+
+              GRAFANA_MCP_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: grafana-mcp-auth
+                    key: password
+              TRUENAS_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: truenas-mcp
+                    key: api-key
+
+              HERMANO_PUSHOVER_API_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: alertmanager-pushover
+                    key: token
+              HERMANO_PUSHOVER_USER_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: alertmanager-pushover
+                    key: user_key
+
+              #? Anyone in the admin realm may log in. Set OIDC_REQUIRED_GROUP if it ever gets more users.
+              OIDC_ISSUER_URL: https://auth.admin.mirceanton.com/realms/admin
+              OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermano-oidc
+                    key: client-id
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermano-oidc
+                    key: client-secret
+              SESSION_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: hermano-session
+                    key: password
+
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: 8080 }
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      hermano:
+        controller: hermano
+        ports:
+          http:
+            port: 8080
+
+    route:
+      hermano:
+        hostnames: ["hermano.admin.mirceanton.com"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network-system
+            sectionName: https
+
+    persistence:
+      data:
+        existingClaim: hermano
+        globalMounts:
+          - path: /data
+      config:
+        type: configMap
+        name: hermano-config
+        globalMounts:
+          - path: /config
+            readOnly: true
+      #? SQLite needs a writable temp dir for large statements (e.g. migrations)
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
