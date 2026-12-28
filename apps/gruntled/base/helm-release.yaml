@@ -24,7 +24,8 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile: { type: RuntimeDefault }
-      terminationGracePeriodSeconds: 900
+      #? a minute more than GRUNTLED_SHUTDOWN_TIMEOUT (15m), so that a running apply can still save its state
+      terminationGracePeriodSeconds: 960
 
     controllers:
       gruntled:
@@ -37,7 +38,7 @@ spec:
           results:
             image: &image
               repository: ghcr.io/mirceanton/gruntled
-              tag: v0.2.0@sha256:2167bf68099e9d3c5ac64b687e9480f80dd3eaa399aedcaebf833b161ddf3011
+              tag: v0.3.0@sha256:f27acbae386057a37c3886241e20ee94d1b181abfb41ecf9f0ba805e6a616d1c
             command: ["mkdir", "-p", "/data/results"]
             securityContext: &securityContext
               allowPrivilegeEscalation: false
@@ -45,7 +46,8 @@ spec:
               capabilities: { drop: ["ALL"] }
 
         containers:
-          #? Only plans pull requests. It reads its secrets again before every run, so it needs no reloader.
+          #? Plans pull requests. Whether it also applies main and checks for drift is set for each repo in its ks.yaml.
+          #? It reads its secrets again before every run, so it needs no reloader.
           serve:
             image: *image
             args: ["serve"]
@@ -54,7 +56,12 @@ spec:
               GRUNTLED_GITHUB_APP_ID: "900136"
               GRUNTLED_PUBLIC_URL: &url https://gruntled.admin.mirceanton.com/${APP}
               GRUNTLED_INFRA_PATHS: ${INFRA_PATHS}
+              GRUNTLED_APPLY_ON_PUSH: "${APPLY_ON_PUSH:=false}"
+              #? nothing is scheduled if these are empty
+              GRUNTLED_APPLY_SCHEDULE: "${APPLY_SCHEDULE:=}"
+              GRUNTLED_DRIFT_SCHEDULE: "${DRIFT_SCHEDULE:=}"
               HOME: /tmp
+              TZ: &tz Europe/Bucharest
             probes:
               #? no readiness probe, so that the UI stays reachable when only the server has a problem
               liveness:
@@ -77,7 +84,7 @@ spec:
             args: ["ui"]
             env:
               GRUNTLED_PUBLIC_URL: *url
-              TZ: Europe/Bucharest
+              TZ: *tz
             probes:
               liveness: &uiProbe
                 enabled: true
