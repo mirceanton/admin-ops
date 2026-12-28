@@ -23,6 +23,8 @@ spec:
     substitute:
       APP: truenas-terraform
       INFRA_PATHS: root.hcl,infrastructure/**,terraform/**
+      APPLY_ON_PUSH: "true"
+      DRIFT_SCHEDULE: 44 */8 * * *
       OIDC_CLIENT_ID: gruntled-truenas-terraform
       OIDC_HOST: gruntled.admin.mirceanton.com
       OIDC_PATH: /truenas-terraform
