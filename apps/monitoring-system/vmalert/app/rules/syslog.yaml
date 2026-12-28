@@ -21,11 +21,13 @@ groups:
             on {{ $labels.hostname }} in the last 10 minutes.
           dashboard: "https://grafana.admin.mirceanton.com/d/syslog?var-host={{ $labels.hostname }}&var-level={{ $labels.level }}"
 
-      #? systemd logs the excluded message all day; it needs no action.
+      #? The excluded messages need no action: systemd logs the first all day, and TrueNAS sends
+      #? the second, an INFO message, as a warning for every cloud sync task.
       - alert: SyslogRepeatedWarnings
         expr: >-
           _time:15m hostname:=truenas level:=warning
           !"Cannot find unit for notify message"
+          !"Snapshot taken"
           | stats by (hostname, app_name) count() as logs
           | filter logs:>=5
         labels:
