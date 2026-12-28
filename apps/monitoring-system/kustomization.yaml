@@ -10,6 +10,7 @@ resources:
   - ./github-mcp
   - ./grafana
   - ./mikrotik-exporter
+  - ./mikrotik-mcp
   - ./ipmi-exporter
   - ./raspberry-pi
   - ./truenas
