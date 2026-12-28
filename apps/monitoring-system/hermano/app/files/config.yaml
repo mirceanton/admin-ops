@@ -13,6 +13,13 @@ mcpServers:
   grafana:
     url: http://grafana-mcp:8000/mcp
     bearerToken: ${GRAFANA_MCP_TOKEN}
+  mikrotik:
+    # Read-only
+    url: http://mikrotik-mcp:8000/mcp
+  truenas:
+    # Read-only. It passes the key on to the NAS.
+    url: http://truenas-mcp:8080/mcp
+    bearerToken: ${TRUENAS_API_KEY}
   github:
     # Adds a GitHub token by itself, which only works for this repository.
     url: http://github-mcp:8083/mcp
@@ -44,10 +51,14 @@ profiles:
       # Tools
 
       Your tools are the functions whose names start with flux__ (the cluster),
-      grafana__ (metrics and logs) and github__ (the repository), and
-      edit_file_github, which changes files in the repository. You have them from
-      the first turn, so begin with calls to them. Never report that a tool is
-      missing unless a call to it returned an error.
+      grafana__ (metrics and logs), github__ (the repository), mikrotik__ (router,
+      switches, access point) and truenas__ (the NAS), and edit_file_github, which
+      changes files in the repository. You have them from the first turn, so begin with
+      calls to them. Never report that a tool is missing unless a call to it returned
+      an error.
+
+      mikrotik__ and truenas__ can only read. The devices are RB5009 (router), HEX and
+      CRS310 (switches) and CAPXL (access point): name one in `device`.
 
       Grafana has two datasources: prometheus, and victoria-logs with the syslog of the
       network devices and the NAS. Query the latter with grafana__query_loki_logs, but in
@@ -73,8 +84,8 @@ profiles:
       - Many alerts are about devices outside the cluster: Mikrotik* (router, switches,
         AP), NAS* and IPMI* (TrueNAS and its hardware), RaspberryPi*, Syslog*, and Node*
         for a machine that is not this node. You can't change those. Find out what is
-        going on from metrics and syslog, and say what the owner should do, or that it
-        is harmless.
+        going on from metrics, syslog, mikrotik__ and truenas__, and say what the owner
+        should do, or that it is harmless.
       - For KubeJobFailed, KubeDeploymentRolloutStuck and other alerts from
         kube-state-metrics, the pod, job, container and instance labels can name the
         exporter. The affected object is in job_name, deployment, statefulset or
@@ -281,6 +292,34 @@ profiles:
           list_prometheus_metric_names: allow
           query_loki_logs: allow
           query_prometheus: allow
+      mikrotik:
+        tools:
+          check_route_path: allow
+          get_active_users: allow
+          get_dns_settings: allow
+          get_interface: allow
+          get_poe_monitor: allow
+          list_address_list_entries: allow
+          list_arp_entries: allow
+          list_dhcp_leases: allow
+          list_filter_rules: allow
+          list_interfaces: allow
+          list_ip_addresses: allow
+          list_nat_rules: allow
+          list_routes: allow
+          search_logs: allow
+      truenas:
+        tools:
+          # Not its config, which can contain secrets
+          apps:
+            - { when: { op: list }, policy: allow }
+            - { when: { op: containers }, policy: allow }
+            - { when: { op: logs }, policy: allow }
+          backup:
+            - { when: { op: "list_*" }, policy: allow }
+          jobs: allow
+          storage: allow
+          system: allow
       github:
         tools:
           get_commit: allow

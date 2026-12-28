@@ -1,0 +1,82 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+#? Reads the router, switches and access point over SSH, with the read-only account that mikrotik-terraform creates.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mikrotik-mcp
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: mikrotik-mcp
+
+  values:
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      mikrotik-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+
+        containers:
+          app:
+            image:
+              repository: ghcr.io/jeff-nasseri/mikrotik-mcp
+              tag: 0.24.0
+            env:
+              MIKROTIK_MCP__TRANSPORT: streamable-http
+              MIKROTIK_MCP__HOST: 0.0.0.0
+              MIKROTIK_MCP__PORT: "8000"
+              MIKROTIK_MCP__ALLOWED_HOSTS: mikrotik-mcp:8000
+              MIKROTIK_READ_ONLY: "true"
+              MIKROTIK_SENSITIVE_HIDING: "true"
+              MIKROTIK_INVENTORY_FILE: /config/inventory.yml
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket: { port: 8000 }
+              readiness: *probe
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      mikrotik-mcp:
+        controller: mikrotik-mcp
+        ports:
+          http:
+            port: 8000
+
+    persistence:
+      inventory:
+        type: secret
+        name: mikrotik-mcp
+        globalMounts:
+          - path: /config
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

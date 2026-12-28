@@ -49,6 +49,11 @@ spec:
                   secretKeyRef:
                     name: grafana-mcp-auth
                     key: password
+              TRUENAS_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: truenas-mcp
+                    key: api-key
 
               HERMANO_PUSHOVER_API_TOKEN:
                 valueFrom:
