@@ -1,0 +1,14 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8083 {
+	reverse_proxy 127.0.0.1:8082 {
+		# The GitHub MCP server only accepts its own address as the host.
+		header_up Host {upstream_hostport}
+		# Read again for each request, so a new token needs no restart.
+		header_up Authorization "Bearer {file./secrets/token}"
+	}
+}

@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/monitoring.coreos.com/prometheusrule_v1.json
+#? Alertmanager sends this one straight to Pushover, as all others go through Hermano.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hermano
+spec:
+  groups:
+    - name: hermano
+      rules:
+        - alert: HermanoDown
+          expr: absent(kube_deployment_status_replicas_available{namespace="monitoring-system", deployment="hermano"} >= 1)
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Hermano is down"
+            description: "No other alert reaches you until it is back. Check Alertmanager for what is firing."
