@@ -29,7 +29,7 @@ spec:
         - { port: 53, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? S3 for the gateway and the bucket job. The admin port also serves the metrics.
+#? S3 for the gateway and the bucket job. The admin port also serves the metrics and web UI.
 #? The CSI driver mounts the iSCSI volumes, so Garage itself needs no egress.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -51,6 +51,10 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: monitoring-system }
           podSelector:
             matchLabels: { app.kubernetes.io/name: prometheus }
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: network-system }
+          podSelector:
+            matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-internal }
       ports: [{ port: 3903, protocol: TCP }]
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
