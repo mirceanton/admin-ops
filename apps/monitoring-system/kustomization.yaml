@@ -18,3 +18,4 @@ resources:
   - ./silence-operator
   - ./victoria-logs
   - ./vmalert
+  - ./hermano

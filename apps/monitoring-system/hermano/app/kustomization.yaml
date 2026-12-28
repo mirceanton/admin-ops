@@ -1,0 +1,21 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ./oci-repository.yaml
+  - ./helm-release.yaml
+  - ./generated-secrets.yaml
+  - ./network-policy.yaml
+  - ./prometheus-rule.yaml
+  - ./pvc.yaml
+
+configMapGenerator:
+  - name: hermano-config
+    files:
+      - config.yaml=files/config.yaml
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        #? the ${...} references are resolved by Hermano, not by Flux
+        kustomize.toolkit.fluxcd.io/substitute: disabled
