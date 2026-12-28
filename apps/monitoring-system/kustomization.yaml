@@ -7,6 +7,7 @@ namespace: monitoring-system
 resources:
   - ./namespace.yaml
   - ./kube-prometheus-stack
+  - ./github-mcp
   - ./grafana
   - ./mikrotik-exporter
   - ./ipmi-exporter
