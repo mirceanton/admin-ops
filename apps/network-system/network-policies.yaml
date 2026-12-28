@@ -111,6 +111,13 @@ spec:
             matchLabels: { app: grafana }
       ports:
         - { port: 3000, protocol: TCP }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: garage }
+          podSelector:
+            matchLabels: { app.kubernetes.io/instance: garage, app.kubernetes.io/name: garage }
+      ports:
+        - { port: 3903, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? Serves xDS to the proxies and a webhook to the API server.
