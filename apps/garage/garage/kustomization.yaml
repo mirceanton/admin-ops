@@ -4,6 +4,7 @@ kind: Kustomization
 
 resources:
   - ./app.ks.yaml
+  - ./buckets.ks.yaml
   - ./credentials.ks.yaml
   - ./ui.ks.yaml
   - ./volumes.ks.yaml

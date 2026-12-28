@@ -29,7 +29,7 @@ spec:
         - { port: 53, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? S3 for the gateway and the bucket job. The admin port also serves the metrics and web UI.
+#? S3 for the gateway. The admin port also serves the metrics and web UI.
 #? The CSI driver mounts the iSCSI volumes, so Garage itself needs no egress.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -43,8 +43,6 @@ spec:
     - from:
         - podSelector:
             matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-garage }
-        - podSelector:
-            matchLabels: { app.kubernetes.io/name: garage-buckets }
       ports: [{ port: 3900, protocol: TCP }]
     - from:
         - namespaceSelector:
@@ -55,22 +53,32 @@ spec:
             matchLabels: { kubernetes.io/metadata.name: network-system }
           podSelector:
             matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-internal }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: garage-operator, app.kubernetes.io/name: garage-operator }
       ports: [{ port: 3903, protocol: TCP }]
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? Manages Garage through its admin API. The API server calls its webhook.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: garage-buckets
+  name: garage-operator
 spec:
   podSelector:
-    matchLabels: { app.kubernetes.io/name: garage-buckets }
-  policyTypes: [Egress]
+    matchLabels: { app.kubernetes.io/instance: garage-operator, app.kubernetes.io/name: garage-operator }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - ipBlock: { cidr: 10.0.20.10/32 }
+        - ipBlock: { cidr: 10.244.0.1/32 }
+      ports: [{ port: 9443, protocol: TCP }]
   egress:
+    - to: [{ ipBlock: { cidr: 10.0.20.10/32 } }]
+      ports: [{ port: 6443, protocol: TCP }]
     - to:
         - podSelector:
             matchLabels: { app.kubernetes.io/instance: garage, app.kubernetes.io/name: garage }
-      ports: [{ port: 3900, protocol: TCP }]
+      ports: [{ port: 3903, protocol: TCP }]
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? The dedicated S3 gateway can reach xDS and Garage only.

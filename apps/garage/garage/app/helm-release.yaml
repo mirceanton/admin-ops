@@ -22,12 +22,7 @@ spec:
             image:
               repository: docker.io/dxflrs/garage
               tag: v2.6.0
-            command: [/garage, server, --single-node, --default-access-key]
-            env:
-              GARAGE_DEFAULT_ACCESS_KEY:
-                valueFrom: { secretKeyRef: { name: garage-client-home, key: username } }
-              GARAGE_DEFAULT_SECRET_KEY:
-                valueFrom: { secretKeyRef: { name: garage-client-home, key: password } }
+            command: [/garage, server, --single-node]
             envFrom:
               - secretRef: { name: garage-server }
             probes:
