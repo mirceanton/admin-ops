@@ -12,6 +12,7 @@ resources:
   - ./ipmi-exporter
   - ./raspberry-pi
   - ./truenas
+  - ./truenas-mcp
   - ./silence-operator
   - ./victoria-logs
   - ./vmalert
