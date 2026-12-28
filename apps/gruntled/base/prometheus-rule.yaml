@@ -15,7 +15,7 @@ spec:
             severity: warning
           annotations:
             summary: "gruntled for ${APP} is down"
-            description: "Its pull requests are not being planned."
+            description: "Nothing is planned, applied or checked for drift."
 
         - alert: GruntledNotPolling
           expr: time() - gruntled_last_successful_poll_timestamp_seconds{job="${APP}"} > 900
@@ -23,7 +23,7 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: "gruntled for ${APP} cannot list pull requests"
+            summary: "gruntled for ${APP} cannot look for new commits"
             description: "Check the server's logs, the GitHub App and its key."
 
         - alert: GruntledVolumeFull
@@ -33,4 +33,51 @@ spec:
             severity: warning
           annotations:
             summary: "A volume of gruntled for ${APP} is full"
-            description: "No new plans start until there is space again."
+            description: "No run starts until there is space again."
+
+        - alert: GruntledAppliesBlocked
+          expr: gruntled_apply_blocked{job="${APP}"} == 1
+          labels:
+            severity: critical
+          annotations:
+            summary: "Applies of ${APP} are blocked, because a state may not be saved"
+            description: "Nothing is applied until the state is recovered and `gruntled unblock` was run. The UI says how."
+
+        - alert: GruntledApplyGaveUp
+          #? a server that has just started says 1 until it has read what it knows
+          expr: gruntled_apply_gave_up{job="${APP}"} == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "gruntled gave up applying a commit of ${APP}"
+            description: "Fix the cause, then push another commit. The server's logs say why."
+
+        - alert: GruntledDrift
+          expr: gruntled_drift_state{job="${APP}", state="drifted"} == 1
+          labels:
+            severity: warning
+          annotations:
+            summary: "The infrastructure of ${APP} does not match the code"
+            description: "The UI shows the differences. An apply would undo them."
+
+        - alert: GruntledDriftCheckIncomplete
+          expr: gruntled_drift_state{job="${APP}", state="incomplete"} == 1
+          labels:
+            severity: warning
+          annotations:
+            summary: "A drift check of ${APP} did not cover every unit"
+            description: "So nobody knows whether there is drift. The UI shows which units failed."
+
+        - alert: GruntledDriftNotChecked
+          #? The offset keeps it quiet until checks were scheduled for 2 days. It leaves out the instance, which is new with every pod.
+          expr: |
+            time() - max by (job) (gruntled_last_run_timestamp_seconds{job="${APP}", kind="drift", result=~"clean|drifted"}) > 2 * 24 * 60 * 60
+              and on (job) gruntled_drift_state{job="${APP}", state="unknown"}
+              and on (job) count_over_time(gruntled_drift_state{job="${APP}", state="unknown"}[1h] offset 2d)
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "No drift check of ${APP} has worked for 2 days"
+            description: "An old result says nothing about the infrastructure now. A failed apply stops the checks too."
