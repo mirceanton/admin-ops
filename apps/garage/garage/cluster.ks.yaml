@@ -10,11 +10,12 @@ spec:
   wait: true
   timeout: 15m
   targetNamespace: garage
-  path: ./apps/garage/garage/app
+  path: ./apps/garage/garage/cluster
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   dependsOn:
     - name: garage-credentials
+    - name: garage-operator
     - name: garage-volumes

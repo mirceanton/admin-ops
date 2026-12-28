@@ -1,0 +1,57 @@
+---
+#? The operator runs Garage from this. Set "image" to upgrade it.
+#? Deleting this also deletes every GarageBucket and GarageKey that points to it, which revokes the keys.
+apiVersion: garage.rajsingh.info/v1beta2
+kind: GarageCluster
+metadata:
+  name: garage
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  image: docker.io/dxflrs/garage:v2.6.0
+  zone: dc1
+
+  #? A single node: redundancy comes from the NAS pool.
+  replication:
+    factor: 1
+
+  storage:
+    replicas: 0
+    defaultGroupLayoutPolicy: Manual #? The node is in ./node.yaml, on the existing volumes
+    metadataAutoSnapshotInterval: 6h
+    resources:
+      requests: { cpu: 20m, memory: 128Mi }
+      limits: { memory: 1Gi }
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile: { type: RuntimeDefault }
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: { drop: ["ALL"] }
+
+  #? Slower than lmdb, but survives an unclean shutdown better. The volume is remote, so that can happen.
+  database:
+    engine: sqlite
+  blocks:
+    compressionLevel: "3"
+
+  network:
+    rpcBindPort: 3901
+    rpcSecretRef: { name: garage-server, key: GARAGE_RPC_SECRET }
+  s3Api:
+    bindPort: 3900
+    region: us-east-1
+  webApi:
+    enabled: false
+  admin:
+    bindPort: 3903
+    adminTokenSecretRef: { name: garage-server, key: GARAGE_ADMIN_TOKEN }
+
+  monitoring:
+    enabled: true
+    interval: 1m
