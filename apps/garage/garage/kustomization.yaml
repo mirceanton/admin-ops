@@ -6,5 +6,6 @@ resources:
   - ./buckets.ks.yaml
   - ./cluster.ks.yaml
   - ./credentials.ks.yaml
+  - ./offsite.ks.yaml
   - ./ui.ks.yaml
   - ./volumes.ks.yaml

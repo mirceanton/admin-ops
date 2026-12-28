@@ -1,0 +1,86 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/master-standalone/cronjob-batch-v1.json
+#? Garage has a single node on the NAS, so this is the only copy of the home cluster's backups elsewhere.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: garage-offsite
+spec:
+  schedule: "0 6 * * *" #? The home cluster backs up at 4AM and 4PM
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 72000
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: garage-offsite
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile: { type: RuntimeDefault }
+
+          containers:
+            - name: rclone
+              image: docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
+              command: [/scripts/sync.sh]
+              args:
+                - --fast-list #? Fewer paid API calls
+                - --use-server-modtime #? No extra request per file
+                - --transfers=4
+                - --b2-chunk-size=64M
+                - --b2-upload-concurrency=1
+                - --stats=5m
+                - --stats-one-line
+                - --stats-log-level=NOTICE
+              env:
+                - { name: BUCKETS, value: home-ops-cnpg home-ops-volsync }
+                - { name: RCLONE_CONFIG, value: "" }
+
+                - { name: RCLONE_CONFIG_GARAGE_TYPE, value: s3 }
+                - { name: RCLONE_CONFIG_GARAGE_PROVIDER, value: Other }
+                - { name: RCLONE_CONFIG_GARAGE_ENDPOINT, value: "http://garage.garage.svc.cluster.local:3900" }
+                - { name: RCLONE_CONFIG_GARAGE_REGION, value: us-east-1 }
+                - { name: RCLONE_CONFIG_GARAGE_FORCE_PATH_STYLE, value: "true" }
+                - name: RCLONE_CONFIG_GARAGE_ACCESS_KEY_ID
+                  valueFrom: { secretKeyRef: { name: garage-offsite, key: username } }
+                - name: RCLONE_CONFIG_GARAGE_SECRET_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: garage-offsite, key: password } }
+
+                - { name: RCLONE_CONFIG_BACKBLAZE_TYPE, value: b2 }
+                - name: RCLONE_CONFIG_BACKBLAZE_ACCOUNT
+                  valueFrom: { secretKeyRef: { name: garage-offsite-backblaze, key: username } }
+                - name: RCLONE_CONFIG_BACKBLAZE_KEY
+                  valueFrom: { secretKeyRef: { name: garage-offsite-backblaze, key: password } }
+
+                - { name: RCLONE_CONFIG_OFFSITE_TYPE, value: crypt }
+                - { name: RCLONE_CONFIG_OFFSITE_REMOTE, value: "backblaze:mirceanton-garage-backup" }
+                - name: ENCRYPTION_PASSWORD
+                  valueFrom: { secretKeyRef: { name: garage-offsite-encryption, key: password } }
+                - name: ENCRYPTION_SALT
+                  valueFrom: { secretKeyRef: { name: garage-offsite-encryption, key: salt } }
+              resources:
+                requests: { cpu: 50m, memory: 256Mi }
+                limits: { memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              volumeMounts:
+                - { name: scripts, mountPath: /scripts, readOnly: true }
+                - { name: tmp, mountPath: /tmp }
+
+          volumes:
+            - name: scripts
+              configMap: { name: garage-offsite, defaultMode: 0555 }
+            - name: tmp
+              emptyDir: {}
