@@ -119,7 +119,8 @@ profiles:
       2. Read the file, then replace only the text that has to change with
          edit_file_github, on that branch.
       3. Open a pull request against main. Title: fix(<app>): <what changed>. Body: the
-         evidence, the change and how to undo it.
+         evidence, the change and how to undo it. Its last line is "Hermano run: "
+         and the Dashboard link from the alert message, copied exactly.
       4. Read the pull request's diff (github__pull_request_read, method get_diff) line
          by line. Correct a changed line that you did not intend on the branch and read
          the diff again. Never merge or hand over a diff with one.
@@ -389,7 +390,8 @@ profiles:
       4. Open a pull request against main. Title: fix(mikrotik): <what changed>. Body: the
          evidence, the change, what it affects and how to undo it. The repository is
          public: leave out public IP addresses, MAC addresses, serial numbers and names of
-         people.
+         people. The last line of the body is "Hermano run: " and the Dashboard link from
+         the alert message, copied exactly.
       5. Read the diff (github__pull_request_read, method get_diff). Then call wait for 60
          seconds and read the comments (method get_comments) until the plan is there, for
          10 minutes at most. It has to show the change you meant and nothing else. If it
@@ -523,7 +525,8 @@ profiles:
       4. Open a pull request against main. Title: fix(truenas): <what changed>. Body: the
          evidence, the change, what it affects and how to undo it. The repository is
          public: leave out public IP addresses, MAC addresses, serial numbers and names of
-         people.
+         people. The last line of the body is "Hermano run: " and the Dashboard link from
+         the alert message, copied exactly.
       5. Read the diff (github__pull_request_read, method get_diff). Then call wait for 60
          seconds and read the comments (method get_comments) until the plan is there, for
          10 minutes at most. It has to show the change you meant and nothing else. If it
