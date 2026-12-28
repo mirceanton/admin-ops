@@ -1,0 +1,57 @@
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: garage-offsite-encryption
+spec:
+  length: 64
+  digits: 16
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+#? Encrypts everything sent to Backblaze. Without these two values the offsite copy cannot be read, so they
+#? are generated once and kept in 1Password. The salt is a hash of the password, like the ones Garage uses.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: garage-offsite-encryption
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  refreshInterval: "0" # Generate once; changing it means uploading everything again.
+  target:
+    name: garage-offsite-encryption
+    creationPolicy: Orphan
+    template:
+      engineVersion: v2
+      data:
+        password: "{{ .password }}"
+        salt: '{{ printf "salt-%s" .password | sha256sum }}'
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: garage-offsite-encryption
+---
+#? Needed to restore from Backblaze if this cluster is lost. It is written once and never replaced or deleted
+#? from here, so a regenerated password cannot overwrite the one that the existing copy needs.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: garage-offsite-encryption
+spec:
+  refreshInterval: 1h
+  deletionPolicy: None
+  updatePolicy: IfNotExists
+  secretStoreRefs: [{ name: onepassword, kind: ClusterSecretStore }]
+  selector:
+    secret: { name: garage-offsite-encryption }
+  data:
+    - match:
+        secretKey: password
+        remoteRef: { remoteKey: Garage Offsite Encryption - utils, property: password }
+    - match:
+        secretKey: salt
+        remoteRef: { remoteKey: Garage Offsite Encryption - utils, property: salt }

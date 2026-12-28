@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/monitoring.coreos.com/prometheusrule_v1.json
+#? A failed run is already covered by KubeJobFailed. This catches runs that never happen.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: garage-offsite
+spec:
+  groups:
+    - name: garage-offsite
+      rules:
+        - alert: GarageOffsiteCopyOutdated
+          expr: |
+            time() - kube_cronjob_status_last_successful_time{namespace="garage", cronjob="garage-offsite"} > 36 * 3600
+            or absent(kube_cronjob_status_last_successful_time{namespace="garage", cronjob="garage-offsite"})
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Garage has not been copied to Backblaze for over 36 hours"
+            description: "The home cluster's backups exist only on the NAS. Check the garage-offsite job."
