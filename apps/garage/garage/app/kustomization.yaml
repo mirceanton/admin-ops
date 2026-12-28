@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
-  - ./buckets.job.yaml
   - ./http-route.yaml
 
 configMapGenerator:

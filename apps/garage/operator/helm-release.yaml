@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+#? Manages the buckets and access keys of Garage. It doesn't run Garage itself.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: garage-operator
+spec:
+  interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: garage-operator
+  values:
+    replicaCount: 1

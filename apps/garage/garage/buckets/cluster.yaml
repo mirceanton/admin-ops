@@ -1,0 +1,11 @@
+---
+#? Points the operator at the Garage in ../app. With only "connectTo" set, it deploys nothing.
+apiVersion: garage.rajsingh.info/v1beta2
+kind: GarageCluster
+metadata:
+  name: garage
+spec:
+  connectTo:
+    adminApiEndpoint: http://garage.garage.svc.cluster.local:3903
+    adminTokenSecretRef: { name: garage-server, key: GARAGE_ADMIN_TOKEN }
+    rpcSecretRef: { name: garage-server, key: GARAGE_RPC_SECRET } #? New keys are derived from it

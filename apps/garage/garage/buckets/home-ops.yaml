@@ -1,0 +1,66 @@
+---
+#? "Retain" keeps the bucket and its data if this resource is deleted.
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageBucket
+metadata:
+  name: home-ops-cnpg
+spec:
+  clusterRef: { name: garage }
+  deletionPolicy: Retain
+  #? The bucket is older than the operator. Remove this when rebuilding Garage from nothing.
+  bucketId: 18fa2d778cb921c3ea3bb516842f5e9dca976286d1d8eb73e3c1a992a98006c0
+---
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageBucket
+metadata:
+  name: home-ops-volsync
+spec:
+  clusterRef: { name: garage }
+  deletionPolicy: Retain
+  bucketId: 35f4813a803147b005088952ea52fb0c2d468400fe979a32e34f05b37d0a189e
+---
+#? Deleting this revokes the key. Re-creating it makes a new one, which reaches 1Password by itself.
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageKey
+metadata:
+  name: home-ops-backups
+spec:
+  clusterRef: { name: garage }
+  neverExpires: true
+  secretTemplate:
+    accessKeyIdKey: username
+    secretAccessKeyKey: password
+    includeEndpoint: false
+    includeRegion: false
+  bucketPermissions:
+    - { bucketRef: { name: home-ops-cnpg }, read: true, write: true }
+    - { bucketRef: { name: home-ops-volsync }, read: true, write: true }
+---
+#? For the CNPG and VolSync backups of the home cluster
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: home-ops-backups
+spec:
+  refreshInterval: 1h
+  deletionPolicy: Delete
+  updatePolicy: Replace
+  secretStoreRefs: [{ name: onepassword-handoff, kind: ClusterSecretStore }]
+  selector:
+    secret: { name: home-ops-backups }
+  template:
+    engineVersion: v2
+    data:
+      username: "{{ .username }}"
+      password: "{{ .password }}"
+      url: https://s3.admin.mirceanton.com
+  data:
+    - match:
+        secretKey: username
+        remoteRef: { remoteKey: Garage Backups - home-ops, property: username }
+    - match:
+        secretKey: password
+        remoteRef: { remoteKey: Garage Backups - home-ops, property: password }
+    - match:
+        secretKey: url
+        remoteRef: { remoteKey: Garage Backups - home-ops, property: url }
