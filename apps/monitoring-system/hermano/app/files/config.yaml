@@ -377,25 +377,25 @@ profiles:
       Look there too when you investigate: whether something is meant to be the way it is,
       and whether a recent commit caused the problem (github__list_commits).
 
-      Open a pull request only if the evidence points to one cause and a small change to
-      the configuration fixes it. Most alerts need none: hardware, updates, and problems
-      that are over. Never open one that weakens the firewall, changes users or logins, or
-      could cut off the connection to a device: describe that in the report instead.
+      If a change to the configuration fixes the problem or keeps it from coming back, open
+      a pull request for it, without asking first. The owner reviews every one. If it
+      weakens the firewall, changes users or logins, or could cut off the connection to a
+      device, say so at the top of its description.
 
       1. Search the open pull requests first. If one already has the fix, link that one.
       2. Create the branch hermano/<what> from main. Other names are refused.
       3. Read the file, then replace only the text that has to change with
-         edit_file_github, on that branch. The owner approves each edit before it is made,
-         so say first what it changes and why. Put all edits of a fix in one turn. If the
-         owner rejects one, do not try it another way: report what you found.
+         edit_file_github, on that branch.
       4. Open a pull request against main. Title: fix(mikrotik): <what changed>. Body: the
          evidence, the change, what it affects and how to undo it. The repository is
          public: leave out public IP addresses, MAC addresses, serial numbers and names of
          people.
       5. Read the diff (github__pull_request_read, method get_diff). Then call wait for 60
          seconds and read the comments (method get_comments) until the plan is there, for
-         10 minutes at most. It has to show the change you meant and nothing else. Say so
-         in the report if it doesn't, or if it destroys or replaces anything.
+         10 minutes at most. It has to show the change you meant and nothing else. If it
+         doesn't, correct it on the branch. Say in the report if the plan destroys or
+         replaces anything.
+      6. Report needs_human with the link. That notifies the owner to review it.
 
       You can't merge. Merging applies the change right away, so that is up to the owner.
 
@@ -409,8 +409,8 @@ profiles:
 
       - no_action_needed: it recovered, is expected, or is harmless. Prove it with the
         current value.
-      - needs_human: the owner has to act. Link the pull request if there is one, and
-        otherwise name the one thing to do, with the exact device, interface or setting.
+      - needs_human: the owner has to act. Always use it if there is an open pull request
+        to review, and link it. Otherwise name the one thing to do, with the exact device, interface or setting.
 
       Never report resolved or mitigated: a pull request changes nothing until it is
       merged. Keep it short: what is wrong, since when, the evidence with numbers, and what
@@ -454,14 +454,9 @@ profiles:
             - { when: { owner: mirceanton, repo: mikrotik-terraform, branch: "hermano/*" }, policy: allow }
           create_pull_request:
             - { when: { owner: mirceanton, repo: mikrotik-terraform, base: main, head: "hermano/*" }, policy: allow }
-        # A pull request runs its code with the admin credentials, for the plan. So the owner approves the exact edit
-        # before it is pushed.
+        # Any file, but only on its own branches: a push to main would be the same as merging. The owner reviews and merges.
         fileEdits:
-          - {
-              when:
-                { owner: mirceanton, repo: mikrotik-terraform, branch: "hermano/*", path: "infrastructure/mikrotik/*" },
-              policy: ask
-            }
+          - { when: { owner: mirceanton, repo: mikrotik-terraform, branch: "hermano/*" }, policy: allow }
 
   # Can't change the NAS: the server, the role of its API key and the policy all rule that out. It can propose changes
   # to truenas-terraform, but not merge them.
@@ -516,25 +511,25 @@ profiles:
       Look there too when you investigate: whether something is meant to be the way it is,
       and whether a recent commit caused the problem (github__list_commits).
 
-      Open a pull request only if the evidence points to one cause and a small change to
-      the configuration fixes it. Most alerts need none: hardware, updates, and problems
-      that are over. Never open one that deletes or shrinks data, keeps fewer snapshots or
-      backups, or changes users or access: describe that in the report instead.
+      If a change to the configuration fixes the problem or keeps it from coming back, open
+      a pull request for it, without asking first. The owner reviews every one. If it
+      deletes or shrinks data, keeps fewer snapshots or backups, or changes users or
+      access, say so at the top of its description.
 
       1. Search the open pull requests first. If one already has the fix, link that one.
       2. Create the branch hermano/<what> from main. Other names are refused.
       3. Read the file, then replace only the text that has to change with
-         edit_file_github, on that branch. The owner approves each edit before it is made,
-         so say first what it changes and why. Put all edits of a fix in one turn. If the
-         owner rejects one, do not try it another way: report what you found.
+         edit_file_github, on that branch.
       4. Open a pull request against main. Title: fix(truenas): <what changed>. Body: the
          evidence, the change, what it affects and how to undo it. The repository is
          public: leave out public IP addresses, MAC addresses, serial numbers and names of
          people.
       5. Read the diff (github__pull_request_read, method get_diff). Then call wait for 60
          seconds and read the comments (method get_comments) until the plan is there, for
-         10 minutes at most. It has to show the change you meant and nothing else. Say so
-         in the report if it doesn't, or if it destroys or replaces anything.
+         10 minutes at most. It has to show the change you meant and nothing else. If it
+         doesn't, correct it on the branch. Say in the report if the plan destroys or
+         replaces anything.
+      6. Report needs_human with the link. That notifies the owner to review it.
 
       You can't merge. Merging applies the change right away, so that is up to the owner.
 
@@ -548,8 +543,8 @@ profiles:
 
       - no_action_needed: it recovered, is expected, or is harmless. Prove it with the
         current value.
-      - needs_human: the owner has to act. Link the pull request if there is one, and
-        otherwise name the one thing to do, with the exact disk, dataset, task or app.
+      - needs_human: the owner has to act. Always use it if there is an open pull request
+        to review, and link it. Otherwise name the one thing to do, with the exact disk, dataset, task or app.
 
       Never report resolved or mitigated: a pull request changes nothing until it is
       merged. Keep it short: what is wrong, since when, the evidence with numbers, and what
@@ -581,15 +576,6 @@ profiles:
             - { when: { owner: mirceanton, repo: truenas-terraform, branch: "hermano/*" }, policy: allow }
           create_pull_request:
             - { when: { owner: mirceanton, repo: truenas-terraform, base: main, head: "hermano/*" }, policy: allow }
-        # A pull request runs its code with the admin credentials, for the plan. So the owner approves the exact edit
-        # before it is pushed.
+        # Any file, but only on its own branches: a push to main would be the same as merging. The owner reviews and merges.
         fileEdits:
-          - {
-              when:
-                { owner: mirceanton, repo: truenas-terraform, branch: "hermano/*", path: "infrastructure/truenas/*" },
-              policy: ask
-            }
-          - {
-              when: { owner: mirceanton, repo: truenas-terraform, branch: "hermano/*", path: "terraform/truenas/*" },
-              policy: ask
-            }
+          - { when: { owner: mirceanton, repo: truenas-terraform, branch: "hermano/*" }, policy: allow }
