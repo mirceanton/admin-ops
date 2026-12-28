@@ -82,7 +82,7 @@ spec:
         - { port: 8081, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? TrueNAS WebSocket API, on its Management VLAN address
+#? TrueNAS WebSocket API, on its Management VLAN address and the Storage VLAN one it is moving to
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -94,6 +94,7 @@ spec:
   egress:
     - to:
         - ipBlock: { cidr: 10.0.0.245/32 }
+        - ipBlock: { cidr: 10.255.255.244/32 }
       ports:
         - { port: 443, protocol: TCP }
 ---

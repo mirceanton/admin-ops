@@ -24,8 +24,9 @@ spec:
       ports:
         - { port: 53, protocol: UDP }
         - { port: 53, protocol: TCP }
-    #? TrueNAS, on its Management VLAN address
+    #? TrueNAS, on its Management VLAN address and the Storage VLAN one it is moving to
     - to:
         - ipBlock: { cidr: 10.0.0.245/32 }
+        - ipBlock: { cidr: 10.255.255.244/32 }
       ports:
         - { port: 443, protocol: TCP }
