@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+#? Has cluster-admin and asks for no login: besides Flux, network-policies.yaml only lets
+#? Hermano in, whose config limits the tools.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: flux-mcp
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: flux-mcp
+
+  values:
+    fullnameOverride: flux-mcp
+    readonly: false
+    networkPolicy: { create: false }
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: null
+        memory: 1Gi

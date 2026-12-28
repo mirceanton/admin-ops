@@ -9,3 +9,4 @@ resources:
   - ./network-policies.yaml
   - ./flux-operator
   - ./flux-instance
+  - ./flux-mcp
