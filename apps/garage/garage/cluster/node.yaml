@@ -1,0 +1,15 @@
+---
+#? Garage's identity and data live on these volumes, which ../volumes creates.
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageNode
+metadata:
+  name: garage-0
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  clusterRef: { name: garage }
+  zone: dc1
+  capacity: 500Gi
+  storage:
+    metadata: { existingClaim: garage-metadata }
+    data: { existingClaim: garage-data }
