@@ -16,5 +16,6 @@ spec:
     name: flux-system
     namespace: flux-system
   dependsOn:
+    - name: garage-credentials
     - name: democratic-csi
       namespace: storage-system
