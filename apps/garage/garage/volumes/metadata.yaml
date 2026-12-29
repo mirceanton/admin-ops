@@ -19,6 +19,7 @@ spec:
     driver: org.democratic-csi.node-manual
     volumeHandle: garage-metadata
     fsType: xfs
+    nodeStageSecretRef: { name: garage-iscsi, namespace: garage } #? The CHAP login
     volumeAttributes:
       node_attach_driver: iscsi
       provisioner_driver: node-manual
