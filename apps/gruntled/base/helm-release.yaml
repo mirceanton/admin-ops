@@ -53,7 +53,7 @@ spec:
             args: ["serve"]
             env:
               GRUNTLED_REPO: mirceanton/${APP}
-              GRUNTLED_GITHUB_APP_ID: "900136"
+              GRUNTLED_GITHUB_APP_ID: "6441015"
               GRUNTLED_PUBLIC_URL: &url https://gruntled.admin.mirceanton.com/${APP}
               GRUNTLED_INFRA_PATHS: ${INFRA_PATHS}
               GRUNTLED_APPLY_ON_PUSH: "${APPLY_ON_PUSH:=false}"

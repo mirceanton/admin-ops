@@ -24,6 +24,8 @@ spec:
       APP: truenas-terraform
       INFRA_PATHS: root.hcl,infrastructure/**,terraform/**
       APPLY_ON_PUSH: "true"
+      #? Rotates the API key of the TrueNAS MCP server once it is due. Drift is checked half an hour later.
+      APPLY_SCHEDULE: 14 */8 * * *
       DRIFT_SCHEDULE: 44 */8 * * *
       OIDC_CLIENT_ID: gruntled-truenas-terraform
       OIDC_HOST: gruntled.admin.mirceanton.com
