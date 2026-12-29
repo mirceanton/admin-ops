@@ -14,9 +14,11 @@ spec:
     config:
       repo: github://mirceanton/public-ops
       clusterPath: apps
-      appClientId: "900136"
+      appClientId: Iv23lie6IUp8bCG5AaF5
       logFormat: json
       statusChecks: true
+      #? Not the default name: an app cannot update a check of the same name that another app left on the commit.
+      statusCheckName: Konflate Preview
       prComments: true
       publicUrl: https://konflate.admin.mirceanton.com
       basePath: /public
@@ -35,7 +37,7 @@ spec:
         memory: 2Gi
 
     secret:
-      existingSecret: konflate-secret
+      existingSecret: konflate-github-app
 
     httpRoute:
       enabled: true
