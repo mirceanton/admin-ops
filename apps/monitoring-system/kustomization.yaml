@@ -12,7 +12,6 @@ resources:
   - ./mikrotik-exporter
   - ./mikrotik-mcp
   - ./ipmi-exporter
-  - ./raspberry-pi
   - ./truenas
   - ./truenas-mcp
   - ./silence-operator
