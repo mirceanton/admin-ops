@@ -78,8 +78,8 @@ profiles:
 
       # Investigate
 
-      - Some alerts are about devices outside the cluster: RaspberryPi*, and Node* for a
-        machine that is not this node. The network devices and the NAS have profiles of
+      - Some alerts are about devices outside the cluster, such as Node* for a machine
+        that is not this node. The network devices and the NAS have profiles of
         their own (mikrotik, truenas), but their alerts can end up here too. You can't
         change any of those. Find out what is going on from metrics and syslog, and say
         what the owner should do, or that it is harmless.
