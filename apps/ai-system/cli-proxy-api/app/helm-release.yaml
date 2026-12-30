@@ -1,0 +1,97 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+#? Serves the ChatGPT subscription as an OpenAI-compatible API. Only for Hermano, and only until the QwenCloud quota
+#? resets (2027-01-04). It needs a ChatGPT login of its own, once, and picks it up without a restart. The refresh token
+#? changes with every refresh, so never copy the login of the home cluster: both copies would stop working.
+#?   kubectl -n ai-system exec -it deploy/cli-proxy-api -- \
+#?     ./CLIProxyAPI -config /config/config.yaml -local-model -codex-device-login -no-browser
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app cli-proxy-api
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: cli-proxy-api
+
+  values:
+    fullnameOverride: *app
+    global:
+      createDefaultServiceAccount: false
+
+    controllers:
+      cli-proxy-api:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # Concurrent refreshers can invalidate rotating tokens.
+        replicas: 1
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: docker.io/eceasy/cli-proxy-api
+              tag: v8.1.41@sha256:46474397d01c8c1e982a252e4abda1def7bd07f4f342629dc9d8c4b9a71b1155
+            command: ["./CLIProxyAPI"]
+            args: ["-config", "/config/config.yaml", "-local-model"]
+
+            env:
+              TZ: Europe/Bucharest
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet: { path: /healthz, port: 8317 }
+              readiness: *probe
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+
+    service:
+      app:
+        controller: cli-proxy-api
+        ports:
+          http:
+            port: 8317
+
+    persistence:
+      config:
+        type: configMap
+        name: cli-proxy-api-config
+        globalMounts:
+          - path: /config
+            readOnly: true
+      # Do not restore stale rotating credentials from backup.
+      data:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        retain: true
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

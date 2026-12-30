@@ -1,0 +1,14 @@
+---
+config-version: 8
+
+server:
+  port: 8317
+  shutdown-timeout: 25
+
+# No API keys: the network policy only lets Hermano in.
+management:
+  secret-key: ""
+  disable-control-panel: true
+
+oauth:
+  auth-dir: /data/auth

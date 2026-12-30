@@ -23,7 +23,7 @@ spec:
       APP: hermano
       OIDC_REDIRECT_URL: https://hermano.admin.mirceanton.com/auth/callback
 
-  #? Not on codex-proxy: that one waits for a login by hand, and Hermano also tracks alerts without an LLM.
+  #? Not on cli-proxy-api: Hermano also tracks alerts without an LLM.
   dependsOn:
     - name: grafana-mcp
     #? Creates the API key that Hermano sends to it
