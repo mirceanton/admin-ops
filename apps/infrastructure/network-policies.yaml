@@ -10,6 +10,39 @@ spec:
   policyTypes: [Ingress, Egress]
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? Scraped by Prometheus. Reads the BMC of the NAS over IPMI.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ipmi-exporter
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: ipmi-exporter
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: prometheus }
+      ports:
+        - { port: 9290, protocol: TCP }
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    - to:
+        - ipBlock: { cidr: 10.0.0.10/32 } # bmc-nas.mgmt.h.mirceanton.com
+      ports:
+        - { port: 623, protocol: UDP }
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? Scraped by Prometheus. Reads the network devices through their API.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

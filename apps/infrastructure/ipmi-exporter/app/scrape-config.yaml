@@ -22,5 +22,5 @@ spec:
       targetLabel: instance
       action: replace
     - targetLabel: __address__
-      replacement: ipmi-exporter.monitoring-system.svc.cluster.local:9290
+      replacement: ipmi-exporter.infrastructure.svc.cluster.local:9290
       action: replace
