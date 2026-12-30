@@ -52,7 +52,7 @@ spec:
               TRUENAS_API_KEY:
                 valueFrom:
                   secretKeyRef:
-                    name: truenas-mcp
+                    name: hermano-truenas-mcp
                     key: api-key
 
               HERMANO_PUSHOVER_API_TOKEN:

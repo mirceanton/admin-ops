@@ -7,13 +7,7 @@ namespace: monitoring-system
 resources:
   - ./namespace.yaml
   - ./kube-prometheus-stack
-  - ./github-mcp
   - ./grafana
-  - ./mikrotik-exporter
-  - ./mikrotik-mcp
-  - ./ipmi-exporter
-  - ./truenas
-  - ./truenas-mcp
   - ./silence-operator
   - ./victoria-logs
   - ./vmalert

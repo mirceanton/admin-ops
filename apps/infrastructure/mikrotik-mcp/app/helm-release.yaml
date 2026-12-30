@@ -29,7 +29,7 @@ spec:
               MIKROTIK_MCP__TRANSPORT: streamable-http
               MIKROTIK_MCP__HOST: 0.0.0.0
               MIKROTIK_MCP__PORT: "8000"
-              MIKROTIK_MCP__ALLOWED_HOSTS: mikrotik-mcp:8000
+              MIKROTIK_MCP__ALLOWED_HOSTS: mikrotik-mcp.infrastructure.svc.cluster.local:8000
               MIKROTIK_READ_ONLY: "true"
               MIKROTIK_SENSITIVE_HIDING: "true"
               MIKROTIK_INVENTORY_FILE: /config/inventory.yml

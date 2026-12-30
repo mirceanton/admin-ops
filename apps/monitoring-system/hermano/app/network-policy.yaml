@@ -37,7 +37,9 @@ spec:
       ports:
         - { port: 8317, protocol: TCP }
     - to:
-        - podSelector:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: ai-system }
+          podSelector:
             matchLabels: { app.kubernetes.io/instance: github-mcp }
       ports:
         - { port: 8083, protocol: TCP }
@@ -47,12 +49,16 @@ spec:
       ports:
         - { port: 8000, protocol: TCP }
     - to:
-        - podSelector:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: infrastructure }
+          podSelector:
             matchLabels: { app.kubernetes.io/instance: mikrotik-mcp }
       ports:
         - { port: 8000, protocol: TCP }
     - to:
-        - podSelector:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: infrastructure }
+          podSelector:
             matchLabels: { app.kubernetes.io/instance: truenas-mcp }
       ports:
         - { port: 8080, protocol: TCP }

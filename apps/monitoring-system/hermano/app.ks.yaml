@@ -26,8 +26,6 @@ spec:
   #? Not on cli-proxy-api: Hermano also tracks alerts without an LLM.
   dependsOn:
     - name: grafana-mcp
-    #? Creates the API key that Hermano sends to it
-    - name: truenas-mcp
     - name: keycloak
       namespace: auth
     - name: external-secrets-operator-cluster-secret-store
