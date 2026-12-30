@@ -1,0 +1,116 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? Deny all ingress and egress by default, DNS included; each component opts in below.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? Scraped by Prometheus. Reads the network devices through their API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mikrotik-exporter
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: mikrotik-exporter
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: prometheus }
+      ports:
+        - { port: 49090, protocol: TCP }
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    - to:
+        - ipBlock: { cidr: 10.0.0.1/32 } # RB5009
+        - ipBlock: { cidr: 10.0.0.4/32 } # Hex
+        - ipBlock: { cidr: 10.0.0.5/32 } # cAP
+        - ipBlock: { cidr: 10.0.0.6/32 } # CRS310
+      ports:
+        - { port: 8729, protocol: TCP }
+    #? RouterOS release feed (cdn.mikrotik.com), for the update alert
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { port: 443, protocol: TCP }
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? It asks for no key and holds the logins of the network devices, so only Hermano gets in.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mikrotik-mcp
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: mikrotik-mcp
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/instance: hermano }
+      ports:
+        - { port: 8000, protocol: TCP }
+  egress:
+    - to:
+        - ipBlock: { cidr: 10.0.0.1/32 } # RB5009
+        - ipBlock: { cidr: 10.0.0.4/32 } # Hex
+        - ipBlock: { cidr: 10.0.0.5/32 } # cAP
+        - ipBlock: { cidr: 10.0.0.6/32 } # CRS310
+      ports:
+        - { port: 22, protocol: TCP }
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
+#? Only Hermano gets in.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: truenas-mcp
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: truenas-mcp
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: monitoring-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/instance: hermano }
+      ports:
+        - { port: 8080, protocol: TCP }
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    #? TrueNAS, on its Management VLAN address and the Storage VLAN one it is moving to
+    - to:
+        - ipBlock: { cidr: 10.0.0.245/32 }
+        - ipBlock: { cidr: 10.255.255.244/32 }
+      ports:
+        - { port: 443, protocol: TCP }

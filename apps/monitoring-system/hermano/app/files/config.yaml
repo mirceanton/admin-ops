@@ -15,15 +15,15 @@ mcpServers:
     bearerToken: ${GRAFANA_MCP_TOKEN}
   mikrotik:
     # Read-only
-    url: http://mikrotik-mcp:8000/mcp
+    url: http://mikrotik-mcp.infrastructure.svc.cluster.local:8000/mcp
   truenas:
     # Read-only. It passes the key on to the NAS.
-    url: http://truenas-mcp:8080/mcp
+    url: http://truenas-mcp.infrastructure.svc.cluster.local:8080/mcp
     bearerToken: ${TRUENAS_API_KEY}
   github:
     # Adds a GitHub token by itself, which works for this repository, mikrotik-terraform and truenas-terraform.
     # The rules of each profile limit it to one of them.
-    url: http://github-mcp:8083/mcp
+    url: http://github-mcp.ai-system.svc.cluster.local:8083/mcp
     # Exact text edits, so that the model never has to rewrite a whole file.
     fileEdits: { read: get_file_contents, write: create_or_update_file }
 

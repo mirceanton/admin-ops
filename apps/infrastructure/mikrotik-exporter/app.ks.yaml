@@ -3,14 +3,14 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: truenas-mcp
+  name: mikrotik-exporter
 spec:
   interval: 10m
   prune: true
   wait: true
-  targetNamespace: monitoring-system
+  targetNamespace: infrastructure
 
-  path: ./apps/monitoring-system/truenas-mcp/app
+  path: ./apps/infrastructure/mikrotik-exporter/app
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -20,5 +20,10 @@ spec:
     substitute: {}
 
   dependsOn:
+    #? wait for the secret store to be ready
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
+    - name: kube-prometheus-stack
+      namespace: monitoring-system
+    - name: grafana-operator
+      namespace: monitoring-system

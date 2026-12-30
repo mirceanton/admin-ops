@@ -7,9 +7,11 @@ spec:
   interval: 10m
   prune: true
   wait: true
-  targetNamespace: monitoring-system
-  path: ./apps/monitoring-system/truenas/app
+  targetNamespace: infrastructure
+  path: ./apps/infrastructure/truenas/app
   sourceRef: { kind: GitRepository, name: flux-system, namespace: flux-system }
   dependsOn:
     - name: kube-prometheus-stack
+      namespace: monitoring-system
     - name: grafana-operator
+      namespace: monitoring-system

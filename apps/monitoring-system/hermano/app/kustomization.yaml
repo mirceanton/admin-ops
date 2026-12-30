@@ -6,6 +6,7 @@ resources:
   - ./oci-repository.yaml
   - ./helm-release.yaml
   - ./generated-secrets.yaml
+  - ./truenas-mcp-secret.yaml
   - ./network-policy.yaml
   - ./prometheus-rule.yaml
   - ./pvc.yaml
