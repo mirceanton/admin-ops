@@ -30,10 +30,12 @@ spec:
         - { port: 53, protocol: TCP }
     #? The LLM and the MCP servers
     - to:
-        - podSelector:
-            matchLabels: { app.kubernetes.io/instance: codex-proxy }
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: ai-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/instance: cli-proxy-api }
       ports:
-        - { port: 18080, protocol: TCP }
+        - { port: 8317, protocol: TCP }
     - to:
         - podSelector:
             matchLabels: { app.kubernetes.io/instance: github-mcp }

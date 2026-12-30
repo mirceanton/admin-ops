@@ -1,11 +1,11 @@
 # Hermano config file. ${...} is resolved by Hermano from its environment.
 # The gitops profile started as a copy of the one in home-ops.
 llms:
-  # The ChatGPT subscription (../../codex-proxy).
+  # The ChatGPT subscription (apps/ai-system/cli-proxy-api).
   # TODO: back to QwenCloud and qwen3.8-flash once its quota resets (2027-01-04). That needs the key of the
-  # QwenCloud Token Plan in this cluster's 1Password vault. Then delete codex-proxy.
+  # QwenCloud Token Plan in this cluster's 1Password vault. Then delete cli-proxy-api.
   chatgpt:
-    baseUrl: http://codex-proxy:18080/v1
+    baseUrl: http://cli-proxy-api.ai-system.svc.cluster.local:8317/v1
 
 mcpServers:
   flux:
@@ -195,9 +195,6 @@ profiles:
       ## Crash loop or stuck rollout
 
       The logs of the previous container and the last commits tell the cause.
-
-      codex-proxy in monitoring-system whose container wait-for-login keeps running needs
-      a ChatGPT login by the owner: needs_human.
 
       ### Started with a version bump
 
