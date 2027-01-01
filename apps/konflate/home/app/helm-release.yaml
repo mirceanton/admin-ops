@@ -8,7 +8,7 @@ spec:
   interval: 30m
   chartRef:
     kind: OCIRepository
-    name: konflate
+    name: konflate-home
 
   values:
     image:
@@ -48,7 +48,7 @@ spec:
         memory: 2Gi
 
     secret:
-      existingSecret: konflate-github-app
+      existingSecret: konflate-home-github-app
 
     httpRoute:
       enabled: true

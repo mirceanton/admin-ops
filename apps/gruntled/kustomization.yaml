@@ -7,6 +7,6 @@ namespace: gruntled
 resources:
   - ./namespace.yaml
   - ./network-policies.yaml
-  - ./truenas-terraform.ks.yaml
-  - ./cloud-terraform.ks.yaml
-  - ./mikrotik-terraform.ks.yaml
+  - ./truenas-terraform
+  - ./cloud-terraform
+  - ./mikrotik-terraform

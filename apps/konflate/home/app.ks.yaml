@@ -10,18 +10,18 @@ spec:
   wait: true
   targetNamespace: konflate
 
-  path: ./apps/konflate/home
+  path: ./apps/konflate/home/app
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
 
   postBuild:
-    substitute: {}
+    substitute:
+      APP: konflate-home
+      PUSH_TOKEN_ITEM: Konflate-Home - Push Token
 
   dependsOn:
-    - name: konflate
-      namespace: konflate
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: openebs

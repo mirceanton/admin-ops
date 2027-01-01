@@ -3,16 +3,16 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: konflate-admin
+  name: konflate-public
 spec:
   interval: 30m
   chartRef:
     kind: OCIRepository
-    name: konflate
+    name: konflate-public
 
   values:
     config:
-      repo: github://mirceanton/admin-ops
+      repo: github://mirceanton/public-ops
       clusterPath: apps
       appClientId: Iv23lie6IUp8bCG5AaF5
       logFormat: json
@@ -21,12 +21,12 @@ spec:
       statusCheckName: Konflate Preview
       prComments: true
       publicUrl: https://konflate.admin.mirceanton.com
-      basePath: /utils
+      basePath: /public
       extraEnv:
         - name: KONFLATE_PUSH_TOKEN
           valueFrom:
             secretKeyRef:
-              name: konflate-admin-token
+              name: konflate-public-token
               key: password
 
     resources:
@@ -37,7 +37,7 @@ spec:
         memory: 2Gi
 
     secret:
-      existingSecret: konflate-github-app
+      existingSecret: konflate-public-github-app
 
     httpRoute:
       enabled: true
@@ -45,7 +45,7 @@ spec:
       matches:
         - path:
             type: PathPrefix
-            value: /utils
+            value: /public
       parentRefs:
         - name: envoy-internal
           namespace: network-system
