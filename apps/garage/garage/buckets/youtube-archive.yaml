@@ -1,13 +1,5 @@
 ---
 #? "Retain" keeps the bucket and its data if this resource is deleted.
-apiVersion: garage.rajsingh.info/v1beta1
-kind: GarageBucket
-metadata:
-  name: youtube-assets
-spec:
-  clusterRef: { name: garage }
-  deletionPolicy: Retain
----
 #? Garage deletes objects here 30 days after they are uploaded.
 apiVersion: garage.rajsingh.info/v1beta1
 kind: GarageBucket
@@ -19,50 +11,6 @@ spec:
   lifecycle:
     rules:
       - { id: expire-after-30-days, expirationDays: 30 }
----
-#? Deleting this revokes the key. Re-creating it makes a new one, which reaches 1Password by itself.
-apiVersion: garage.rajsingh.info/v1beta1
-kind: GarageKey
-metadata:
-  name: youtube-assets
-spec:
-  clusterRef: { name: garage }
-  neverExpires: true
-  secretTemplate:
-    accessKeyIdKey: username
-    secretAccessKeyKey: password
-    includeEndpoint: false
-    includeRegion: false
-  bucketPermissions:
-    - { bucketRef: { name: youtube-assets }, read: true, write: true }
----
-apiVersion: external-secrets.io/v1alpha1
-kind: PushSecret
-metadata:
-  name: youtube-assets
-spec:
-  refreshInterval: 1h
-  deletionPolicy: Delete
-  updatePolicy: Replace
-  secretStoreRefs: [{ name: onepassword, kind: ClusterSecretStore }]
-  selector:
-    secret: { name: youtube-assets }
-  template:
-    engineVersion: v2
-    data:
-      username: "{{ .username }}"
-      password: "{{ .password }}"
-      url: https://s3.admin.mirceanton.com
-  data:
-    - match:
-        secretKey: username
-        remoteRef: { remoteKey: Garage - YouTube Assets, property: username }
-    - match:
-        secretKey: password
-        remoteRef: { remoteKey: Garage - YouTube Assets, property: password }
-    - match:
-        secretKey: url
-        remoteRef: { remoteKey: Garage - YouTube Assets, property: url }
 ---
 #? Deleting this revokes the key. Re-creating it makes a new one, which reaches 1Password by itself.
 apiVersion: garage.rajsingh.info/v1beta1
