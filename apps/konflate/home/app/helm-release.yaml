@@ -26,6 +26,7 @@ spec:
       #? Not the default name: an app cannot update a check of the same name that another app left on the commit.
       statusCheckName: Konflate Preview
       prComments: true
+      refreshInterval: 1m
       publicUrl: https://konflate.admin.mirceanton.com
       basePath: /home
       extraEnv:
