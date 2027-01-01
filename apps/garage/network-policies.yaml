@@ -45,6 +45,8 @@ spec:
             matchLabels: { gateway.envoyproxy.io/owning-gateway-name: envoy-garage }
         - podSelector:
             matchLabels: { app.kubernetes.io/name: garage-offsite }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/instance: garage-operator, app.kubernetes.io/name: garage-operator }
       ports: [{ port: 3900, protocol: TCP }]
     - from:
         - namespaceSelector:
@@ -81,7 +83,7 @@ spec:
       ports: [{ port: 443, protocol: TCP }]
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
-#? Manages Garage through its admin API. The API server calls its webhook.
+#? Manages Garage through its admin API, and sets bucket lifecycle rules through S3. The API server calls its webhook.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -101,7 +103,9 @@ spec:
     - to:
         - podSelector:
             matchLabels: { app.kubernetes.io/instance: garage, app.kubernetes.io/name: garage }
-      ports: [{ port: 3903, protocol: TCP }]
+      ports:
+        - { port: 3900, protocol: TCP }
+        - { port: 3903, protocol: TCP }
 ---
 # yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/networking.k8s.io/networkpolicy_v1.json
 #? The dedicated S3 gateway can reach xDS and Garage only.
