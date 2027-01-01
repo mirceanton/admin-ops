@@ -1,0 +1,10 @@
+---
+#? What every Konflate instance needs besides its HelmRelease. Set APP and PUSH_TOKEN_ITEM, the 1Password item
+#? that the instance's push token is written to.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ./external-secret.yaml
+  - ./oci-repository.yaml
+  - ./push-secret.yaml

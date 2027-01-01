@@ -3,17 +3,17 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: gruntled-mikrotik-terraform
+  name: gruntled-cloud-terraform
 spec:
   interval: 10m
   prune: true
   wait: true
   targetNamespace: gruntled
 
-  path: ./apps/gruntled/mikrotik-terraform
+  path: ./apps/gruntled/cloud-terraform/app
   components:
-    - ../../../components/keycloak-client/
-    - ../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/oidc/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -21,13 +21,15 @@ spec:
 
   postBuild:
     substitute:
-      APP: mikrotik-terraform
+      APP: cloud-terraform
       INFRA_PATHS: root.hcl,infrastructure/**,modules/**
       APPLY_ON_PUSH: "true"
-      DRIFT_SCHEDULE: 24 */8 * * *
-      OIDC_CLIENT_ID: gruntled-mikrotik-terraform
+      #? Renews the Cloudflare tokens, which are only valid for 7 days. Drift is checked an hour later, when none of them is due.
+      APPLY_SCHEDULE: 17 2,14 * * *
+      DRIFT_SCHEDULE: 17 3,15 * * *
+      OIDC_CLIENT_ID: gruntled-cloud-terraform
       OIDC_HOST: gruntled.admin.mirceanton.com
-      OIDC_PATH: /mikrotik-terraform
+      OIDC_PATH: /cloud-terraform
 
   dependsOn:
     - name: external-secrets-operator-cluster-secret-store

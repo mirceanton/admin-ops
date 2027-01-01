@@ -10,10 +10,10 @@ spec:
   wait: true
   targetNamespace: gruntled
 
-  path: ./apps/gruntled/truenas-terraform
+  path: ./apps/gruntled/truenas-terraform/app
   components:
-    - ../../../components/keycloak-client/
-    - ../../../components/oidc/
+    - ../../../../components/keycloak-client/
+    - ../../../../components/oidc/
   sourceRef:
     kind: GitRepository
     name: flux-system

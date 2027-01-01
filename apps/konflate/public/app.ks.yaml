@@ -3,25 +3,25 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: konflate-admin
+  name: konflate-public
 spec:
   interval: 10m
   prune: true
   wait: true
   targetNamespace: konflate
 
-  path: ./apps/konflate/admin
+  path: ./apps/konflate/public/app
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
 
   postBuild:
-    substitute: {}
+    substitute:
+      APP: konflate-public
+      PUSH_TOKEN_ITEM: Konflate-Public - Push Token
 
   dependsOn:
-    - name: konflate
-      namespace: konflate
     - name: external-secrets-operator-cluster-secret-store
       namespace: security-system
     - name: openebs
