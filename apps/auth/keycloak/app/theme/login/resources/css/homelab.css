@@ -1,6 +1,5 @@
 /*
- * Homelab login. Tokens come from the brand kit (frame.md), as on links.mirceanton.com:
- * Sky ground with a dot grid, thick outlines, hard shadows, Inter Black, one amber accent.
+ * Homelab login: a rack-mounted server on a coral ground. Colors come from the brand kit (frame.md).
  * Loaded after Keycloak's styles.css.
  */
 
@@ -30,166 +29,146 @@
 }
 
 :root {
-  --hl-ground: #5bcffa;
-  --hl-dot: #54c0e8;
-  --hl-paper: url("../img/paper.svg");
-  --hl-surface: #ffffff;
-  --hl-field: #ffffff;
-  --hl-field-line: #0a0a0a;
-  --hl-text: #0a0a0a;
-  --hl-muted: #2b3640;
-  --hl-line: #0a0a0a;
-  --hl-shadow: #0a0a0a;
-  --hl-link: #1a5fb4;
-  --hl-focus: #2678e0;
-  --hl-danger: #c01c3f;
-  --hl-danger-bg: #ffd9e1;
-  --hl-warn-bg: #fff0b3;
-  --hl-good-bg: #d5f7ee;
-  --hl-info-bg: #ddebff;
-  --hl-amber: #ffd84d;
-  --hl-mint: #7df0dc;
-  --hl-font: "Inter", system-ui, sans-serif;
-  --hl-mono: "DejaVu Sans Mono", ui-monospace, monospace;
+  --hl-ground: #ff5a5f;
 }
-
-/* Ink ground. Black shadows vanish on it, so the fill separates the card. */
 :root.pf-v5-theme-dark {
-  --hl-ground: #0f1a24;
-  --hl-dot: #1e2e3c;
-  --hl-paper: url("../img/paper-dark.svg");
-  --hl-surface: #1e2e3c;
-  --hl-field: #0f1a24;
-  --hl-field-line: #7f93a5;
-  --hl-text: #e8eef3;
-  --hl-muted: #b4c2ce;
-  --hl-line: #070c11;
-  --hl-shadow: #070c11;
-  --hl-link: #5bcffa;
-  --hl-focus: #5bcffa;
-  --hl-danger: #ff9db0;
-  --hl-danger-bg: #4a1e28;
-  --hl-warn-bg: #3f3714;
-  --hl-good-bg: #163e39;
-  --hl-info-bg: #1c3550;
+  --hl-ground: #3a1012;
 }
 
-/* PatternFly tokens, so pages without rules of their own below still match */
+/* The server is dark in both modes; only the ground changes */
 :root,
 :root.pf-v5-theme-dark {
+  --hl-plate: #23282d;
+  --hl-ear: #343b42;
+  --hl-ear-w: 36px;
+  --hl-field: #0b0d0f;
+  --hl-field-line: #7c868e;
+  --hl-text: #eef1f3;
+  --hl-muted: #b7c0c7;
+  --hl-line: #0a0a0a;
+  --hl-coral: #ff5a5f;
+  --hl-focus: #ff9da0;
+  --hl-danger: #ff9db0;
+  --hl-font: "Inter", system-ui, sans-serif;
+  --hl-mono: "DejaVu Sans Mono", ui-monospace, monospace;
+  --hl-screw: radial-gradient(circle, #0a0a0a 0 2px, #98a2aa 2.5px 7px, transparent 7.5px);
+
   --pf-v5-global--FontFamily--text: var(--hl-font);
   --pf-v5-global--FontFamily--heading: var(--hl-font);
   --pf-v5-global--Color--100: var(--hl-text);
   --pf-v5-global--Color--200: var(--hl-muted);
-  --pf-v5-global--link--Color: var(--hl-link);
-  --pf-v5-global--link--Color--hover: var(--hl-link);
+  --pf-v5-global--BorderColor--100: var(--hl-field-line);
+  --pf-v5-global--link--Color: var(--hl-focus);
+  --pf-v5-global--link--Color--hover: var(--hl-focus);
 }
 
-/* Ground */
 .login-pf body {
   min-height: 100vh;
   min-height: 100dvh;
   height: auto;
-  background-color: var(--hl-ground);
-  background-image: var(--hl-paper), radial-gradient(circle at center, var(--hl-dot) 2px, transparent 2.5px);
-  background-position: 0 0;
-  background-repeat: repeat;
-  background-size:
-    480px 480px,
-    60px 60px;
-  background-attachment: scroll;
+  background: var(--hl-ground);
   color: var(--hl-text);
   font-family: var(--hl-font);
 }
-
 .pf-v5-c-login {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 470px);
+  place-content: center;
   min-height: 100vh;
   min-height: 100dvh;
   padding: 32px 24px 44px;
   background: none;
 }
+
+/* Chassis: two units, the name plate and the form */
 .pf-v5-c-login__container {
-  display: block;
+  display: grid;
+  grid-template: auto auto / minmax(0, 1fr);
+  gap: 5px;
   width: 100%;
-  max-width: 440px;
+  max-width: 470px;
   margin: 0;
   padding: 0;
+  background: var(--hl-line);
+  border: 5px solid var(--hl-line);
+  border-radius: 6px;
+  box-shadow: 12px 12px 0 var(--hl-line);
+}
+.pf-v5-c-login__header,
+.pf-v5-c-login__main {
+  grid-area: auto;
+  min-width: 0;
+  margin: 0;
+  border-radius: 2px;
+  box-shadow: none;
+  color: var(--hl-text);
+  background:
+    var(--hl-screw) 10px 10px / 16px 16px no-repeat,
+    var(--hl-screw) 10px calc(100% - 10px) / 16px 16px no-repeat,
+    var(--hl-screw) calc(100% - 10px) 10px / 16px 16px no-repeat,
+    var(--hl-screw) calc(100% - 10px) calc(100% - 10px) / 16px 16px no-repeat,
+    linear-gradient(
+      90deg,
+      var(--hl-ear) var(--hl-ear-w),
+      var(--hl-line) var(--hl-ear-w) calc(var(--hl-ear-w) + 3px),
+      transparent calc(var(--hl-ear-w) + 3px) calc(100% - var(--hl-ear-w) - 3px),
+      var(--hl-line) calc(100% - var(--hl-ear-w) - 3px) calc(100% - var(--hl-ear-w)),
+      var(--hl-ear) calc(100% - var(--hl-ear-w))
+    ),
+    var(--hl-plate);
 }
 
-/* Realm name: die-cut sticker (white border, black outline, soft shadow) */
+/* Name plate: realm name, vents, status LEDs (decoration only) */
 .pf-v5-c-login__header {
-  margin: 0 0 36px;
-  padding: 0;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 62px;
 }
 #kc-header-wrapper {
-  display: inline-block;
-  max-width: 100%;
-  color: #0a0a0a !important;
-  font: 900 clamp(46px, 13vw, 64px) / 1 var(--hl-font);
+  min-width: 0;
+  margin: 0;
+  color: #fff !important;
+  font: 900 38px / 1 var(--hl-font);
   letter-spacing: -0.03em;
   text-transform: lowercase;
   overflow-wrap: anywhere;
-  rotate: -2deg;
-  /* Two rings of copies, white then black, so the cut follows the letters with round corners */
-  text-shadow:
-    5px 0 0 #fff,
-    4.6px 1.9px 0 #fff,
-    3.5px 3.5px 0 #fff,
-    1.9px 4.6px 0 #fff,
-    0 5px 0 #fff,
-    -1.9px 4.6px 0 #fff,
-    -3.5px 3.5px 0 #fff,
-    -4.6px 1.9px 0 #fff,
-    -5px 0 0 #fff,
-    -4.6px -1.9px 0 #fff,
-    -3.5px -3.5px 0 #fff,
-    -1.9px -4.6px 0 #fff,
-    0 -5px 0 #fff,
-    1.9px -4.6px 0 #fff,
-    3.5px -3.5px 0 #fff,
-    4.6px -1.9px 0 #fff,
-    8px 0 0 #0a0a0a,
-    7.4px 3.1px 0 #0a0a0a,
-    5.7px 5.7px 0 #0a0a0a,
-    3.1px 7.4px 0 #0a0a0a,
-    0 8px 0 #0a0a0a,
-    -3.1px 7.4px 0 #0a0a0a,
-    -5.7px 5.7px 0 #0a0a0a,
-    -7.4px 3.1px 0 #0a0a0a,
-    -8px 0 0 #0a0a0a,
-    -7.4px -3.1px 0 #0a0a0a,
-    -5.7px -5.7px 0 #0a0a0a,
-    -3.1px -7.4px 0 #0a0a0a,
-    0 -8px 0 #0a0a0a,
-    3.1px -7.4px 0 #0a0a0a,
-    5.7px -5.7px 0 #0a0a0a,
-    7.4px -3.1px 0 #0a0a0a,
-    12px 12px 3px rgb(10 10 10 / 0.7);
+}
+.pf-v5-c-login__header::before {
+  content: "";
+  order: 2;
+  flex: 1;
+  height: 44px;
+  background: radial-gradient(circle, var(--hl-line) 3px, transparent 3.5px) 0 0 / 11px 11px;
+}
+.pf-v5-c-login__header::after {
+  content: "";
+  order: 3;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 22px;
+  background: #27c93f;
+  border-radius: 50%;
+  box-shadow:
+    22px 0 #ffbd2e,
+    0 0 12px #27c93f;
 }
 
-/* Card */
+/* Form unit */
 .pf-v5-c-login__main {
-  margin: 0;
-  overflow: hidden;
-  background: var(--hl-surface);
-  border: 5px solid var(--hl-line);
-  border-radius: 14px;
-  box-shadow: 8px 8px 0 var(--hl-shadow);
-  color: var(--hl-text);
+  padding: 30px 62px;
 }
 .pf-v5-c-login__main-header {
-  padding: 28px 28px 0;
-  border-top: 0;
+  padding: 0;
+  border: 0;
 }
 .pf-v5-c-login__main-body {
-  padding: 22px 28px 30px;
+  padding: 20px 0 0;
 }
 #kc-page-title {
   color: var(--hl-text);
-  font: 900 30px / 1.15 var(--hl-font);
+  font: 900 26px / 1.2 var(--hl-font);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -203,16 +182,18 @@
   font-size: 15px;
   font-weight: 700;
 }
-.pf-v5-c-form-control {
-  --pf-v5-c-form-control--before--BorderWidth: 0;
-  --pf-v5-c-form-control--after--BorderWidth: 0;
-  overflow: hidden;
+.pf-v5-c-form-control,
+.pf-v5-c-input-group {
   background: var(--hl-field);
-  border: 3px solid var(--hl-field-line);
-  border-radius: 10px;
+  border: 2px solid var(--hl-field-line);
+  border-radius: 4px;
+}
+.pf-v5-c-form-control {
+  overflow: hidden;
 }
 .pf-v5-c-form-control::before,
-.pf-v5-c-form-control::after {
+.pf-v5-c-form-control::after,
+.pf-v5-c-button::after {
   border: 0 !important;
 }
 .pf-v5-c-form-control > :is(input, select, textarea) {
@@ -223,57 +204,43 @@
   font-size: 16px; /* smaller makes iOS zoom in on focus */
   outline: 0;
 }
-.pf-v5-c-form-control:focus-within {
-  outline: 3px solid var(--hl-focus);
-  outline-offset: 2px;
-}
-.pf-v5-c-form-control.pf-m-error {
-  border-color: var(--hl-danger);
-}
 .pf-v5-c-form-control > input:-webkit-autofill {
   -webkit-text-fill-color: var(--hl-text);
   box-shadow: inset 0 0 0 100px var(--hl-field);
 }
-
-/* Field and its button (show password, restart login) read as one box */
-.pf-v5-c-input-group {
-  background: var(--hl-field);
-  border: 3px solid var(--hl-field-line);
-  border-radius: 10px;
-}
 .pf-v5-c-input-group .pf-v5-c-form-control {
   border: 0;
-  border-radius: 7px;
 }
-.pf-v5-c-input-group .pf-v5-c-form-control:focus-within {
-  outline: 0;
-}
+.pf-v5-c-form-control:focus-within,
 .pf-v5-c-input-group:has(input:focus) {
   outline: 3px solid var(--hl-focus);
   outline-offset: 2px;
 }
+.pf-v5-c-input-group .pf-v5-c-form-control:focus-within {
+  outline: 0;
+}
+.pf-v5-c-form-control.pf-m-error,
 .pf-v5-c-input-group:has(.pf-m-error) {
   border-color: var(--hl-danger);
+}
+.pf-v5-c-form-control__icon.pf-m-status,
+.pf-v5-c-form__label-required {
+  color: var(--hl-danger);
 }
 .pf-v5-c-button.pf-m-control {
   display: grid;
   place-items: center;
-  width: 48px;
+  width: 46px;
   height: 100%;
   padding: 0;
   background: none;
-  border-radius: 7px;
   color: var(--hl-muted);
-}
-.pf-v5-c-button.pf-m-control::after {
-  border: 0;
 }
 .pf-v5-c-button.pf-m-control:hover {
   color: var(--hl-text);
 }
-
-.pf-v5-c-form__helper-text {
-  margin-top: 12px;
+.pf-v5-c-form__helper-text:not(:has(label, .pf-m-error)) {
+  display: none;
 }
 .pf-v5-c-helper-text__item-text.pf-m-error {
   color: var(--hl-danger);
@@ -281,7 +248,7 @@
   font-weight: 700;
 }
 
-/* Remember me */
+/* Checkboxes */
 .pf-v5-c-check {
   align-items: center;
   min-height: 24px;
@@ -295,84 +262,71 @@
   appearance: none;
   display: grid;
   place-items: center;
+  flex: none;
   width: 22px;
   height: 22px;
   margin: 0;
   background: var(--hl-field);
-  border: 3px solid var(--hl-field-line);
-  border-radius: 6px;
+  border: 2px solid var(--hl-field-line);
+  border-radius: 4px;
   cursor: pointer;
 }
 .pf-v5-c-check__input:checked {
-  background: var(--hl-amber);
-  border-color: var(--hl-line);
+  background: var(--hl-coral);
+  border-color: var(--hl-coral);
 }
 .pf-v5-c-check__input:checked::after {
   content: "";
   width: 5px;
   height: 10px;
   margin-top: -3px;
-  border: solid #0a0a0a;
+  border: solid var(--hl-line);
   border-width: 0 3px 3px 0;
   rotate: 45deg;
 }
 
-/* Buttons press down into their shadow */
+/* Buttons push in like the ones on a front panel */
 .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary) {
   min-height: 52px;
   padding: 10px 18px;
-  background: var(--hl-surface);
-  border: 4px solid var(--hl-line);
-  border-radius: 12px;
-  box-shadow: 5px 5px 0 var(--hl-shadow);
+  background: var(--hl-ear);
+  border: 3px solid var(--hl-line);
+  border-radius: 4px;
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.2);
   color: var(--hl-text);
   font: 900 18px / 1.2 var(--hl-font);
-  transition:
-    transform 90ms ease-out,
-    box-shadow 90ms ease-out;
-}
-.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary)::after {
-  border: 0;
 }
 .pf-v5-c-button.pf-m-primary {
-  background: var(--hl-amber);
-  color: #0a0a0a;
+  background: var(--hl-coral);
+  color: var(--hl-line);
 }
-.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary):is(:active, :disabled) {
-  transform: translate(5px, 5px);
-  box-shadow: 0 0 0 var(--hl-shadow);
-}
-@media (hover: hover) {
-  .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary):hover {
-    transform: translate(5px, 5px);
-    box-shadow: 0 0 0 var(--hl-shadow);
-  }
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary):is(:hover, :active, :disabled) {
+  box-shadow: inset 0 4px 0 rgb(0 0 0 / 0.2);
 }
 .pf-v5-c-form__actions {
-  gap: 16px;
-  padding-right: 5px; /* room for the shadow */
+  gap: 14px;
 }
-
 :is(a, button, .pf-v5-c-button, .pf-v5-c-check__input):focus-visible {
   outline: 3px solid var(--hl-focus);
   outline-offset: 3px;
 }
 
-/* Messages */
+/* Messages: a coloured edge on a dark panel */
 .pf-v5-c-alert {
-  background: var(--hl-info-bg);
-  border: 3px solid var(--hl-line);
-  border-radius: 10px;
+  background: var(--hl-field);
+  border: 0;
+  border-left: 6px solid #5bcffa;
+  border-radius: 4px;
   box-shadow: none;
 }
 .pf-v5-c-alert.pf-m-danger {
-  background: var(--hl-danger-bg);
+  border-color: var(--hl-danger);
 }
 .pf-v5-c-alert.pf-m-warning {
-  background: var(--hl-warn-bg);
+  border-color: #ffbd2e;
 }
 .pf-v5-c-alert.pf-m-success {
-  background: var(--hl-good-bg);
+  border-color: #27c93f;
 }
 .pf-v5-c-alert__icon,
 .pf-v5-c-alert__title {
@@ -382,49 +336,54 @@
   font-weight: 700;
 }
 
-/* The app being signed in to, as a terminal line along the bottom of the card */
+/* The app being signed in to, as a label stuck on the unit */
 .pf-v5-c-login__main-footer:empty {
   display: none;
 }
 .hl-prompt {
-  margin: 0;
-  padding: 14px 28px;
-  background: #0f1a24;
-  color: #d7e0e8;
-  font: 700 14px / 1.5 var(--hl-mono);
+  max-width: none;
+  margin: 26px 0 0;
+  padding: 9px 14px;
+  background: #f6efe2;
+  border-radius: 3px;
+  color: #0a0a0a;
+  font: 700 13px / 1.5 var(--hl-mono);
   overflow-wrap: anywhere;
 }
-.hl-prompt::before {
-  content: "> " / "";
-  color: var(--hl-mint);
-}
-.hl-prompt::after {
-  content: "" / "";
-  display: inline-block;
-  width: 0.6em;
-  height: 1.15em;
-  margin-left: 0.35em;
-  background: var(--hl-mint);
-  vertical-align: text-bottom;
-}
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
+  :root,
+  :root.pf-v5-theme-dark {
+    --hl-ear-w: 26px;
+    --hl-screw: radial-gradient(circle, #0a0a0a 0 1.5px, #98a2aa 2px 5px, transparent 5.5px);
+  }
   .pf-v5-c-login {
-    padding: 28px 16px 36px;
+    padding: 20px 16px 32px;
   }
-  .pf-v5-c-login__main-header {
-    padding: 24px 20px 0;
+  .pf-v5-c-login__container {
+    box-shadow: 6px 6px 0 var(--hl-line);
   }
-  .pf-v5-c-login__main-body {
-    padding: 20px 20px 26px;
-  }
-  .hl-prompt {
-    padding-inline: 20px;
+  .pf-v5-c-login__header,
+  .pf-v5-c-login__main {
+    padding-inline: 44px;
+    background-position:
+      5px 8px,
+      5px calc(100% - 8px),
+      calc(100% - 5px) 8px,
+      calc(100% - 5px) calc(100% - 8px),
+      0 0,
+      0 0;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary) {
-    transition: none;
+@media (max-width: 360px) {
+  #kc-header-wrapper {
+    font-size: 30px;
+  }
+  .pf-v5-c-login__header::before {
+    display: none;
+  }
+  .pf-v5-c-login__header {
+    justify-content: space-between;
   }
 }

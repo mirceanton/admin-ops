@@ -39,7 +39,5 @@ spec:
             - { key: Inter-Bold.woff2, path: login/resources/fonts/Inter-Bold.woff2 }
             - { key: Inter-Regular.woff2, path: login/resources/fonts/Inter-Regular.woff2 }
             - { key: favicon.ico, path: login/resources/img/favicon.ico }
-            - { key: paper-dark.svg, path: login/resources/img/paper-dark.svg }
-            - { key: paper.svg, path: login/resources/img/paper.svg }
     extraVolumeMounts:
       - { name: theme-homelab, mountPath: /opt/keycloak/themes/homelab, readOnly: true }

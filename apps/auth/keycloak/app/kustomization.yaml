@@ -31,5 +31,3 @@ configMapGenerator:
       - theme/login/resources/fonts/Inter-Bold.woff2
       - theme/login/resources/fonts/Inter-Regular.woff2
       - theme/login/resources/img/favicon.ico
-      - theme/login/resources/img/paper-dark.svg
-      - theme/login/resources/img/paper.svg
