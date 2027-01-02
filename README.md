@@ -37,7 +37,6 @@ This cluster runs on one ZimaBoard, separately from [home-ops](https://github.co
 admin-ops/
 ├── apps/          # Everything Flux deploys, one folder per namespace
 ├── bootstrap/     # One-time Helmfile that installs Flux, plus early CRDs
-├── components/    # Reusable Kustomize components
 ├── talos/         # Talos machine config (talstomize.yaml + patches/)
 ├── .renovate/     # Renovate rules
 ├── .scripts/      # Scripts behind the tasks

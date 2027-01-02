@@ -160,10 +160,10 @@ profiles:
       size. The size is set by:
       - most apps: pvc.yaml or persistence in helm-release.yaml, in the app's folder
       - grafana-pvc: apps/monitoring-system/grafana/app/grafana.yaml
-      - keycloak-postgres-N and -wal: CNPG_DATA_STORAGE_SIZE (default 4Gi) and
-        CNPG_WAL_STORAGE_SIZE (default 2Gi) under postBuild.substitute in
-        apps/auth/keycloak/app.ks.yaml. Add the variable if it is not set. A full WAL
-        volume often means that archiving to S3 fails: check the logs of the
+      - keycloak-postgres-N and -wal: storage.size (default 4Gi) and walStorage.size
+        (default 2Gi) under spec.values in
+        apps/auth/keycloak/app/postgres.helm-release.yaml. Add it if it is not set. A full
+        WAL volume often means that archiving to S3 fails: check the logs of the
         plugin-barman-cloud container first. If so, the size is not the cause.
 
       Do not merge a larger size for these, as it is not enough by itself:
