@@ -33,3 +33,9 @@ configMapGenerator:
       - theme/login/resources/img/favicon.ico
       - theme/login/resources/img/paper-dark.svg
       - theme/login/resources/img/paper.svg
+  - name: keycloak-theme-admin
+    options:
+      disableNameSuffixHash: true
+    files:
+      - theme-admin/login/theme.properties
+      - theme-admin/login/resources/css/admin.css

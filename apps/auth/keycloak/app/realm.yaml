@@ -24,5 +24,6 @@ spec:
   definition:
     realm: admin
     enabled: true
+    loginTheme: admin
     #? Accounts here use generated, rotating credentials, so no reset mail and no SMTP.
     resetPasswordAllowed: false
