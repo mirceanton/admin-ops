@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: keycloak-postgres
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/postgres
+      ref:
+        tag: 0.1.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+  driftDetection:
+    mode: enabled
+  values:
+    nameOverride: keycloak
+    image:
+      repository: ghcr.io/cloudnative-pg/postgresql
+      tag: 19.0-minimal-trixie
+    backup:
+      bucket: mirceanton-utils-cnpg-backup
+      endpointURL: https://s3.eu-central-003.backblazeb2.com
+      externalSecret:
+        itemKey: Backblaze - CNPG Backups
+        properties:
+          endpoint: ""
+        #? cloud-terraform replaces the key every 180 days
+        refreshInterval: 5m
+      sidecar:
+        env:
+          #? Backblaze B2 rejects the default checksums of recent AWS SDKs
+          - name: AWS_REQUEST_CHECKSUM_CALCULATION
+            value: when_required
+          - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+            value: when_required

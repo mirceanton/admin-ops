@@ -6,6 +6,7 @@ resources:
   - ./smtp-secret.yaml
   - ./oci-repository.yaml
   - ./helm-release.yaml
+  - ./postgres.helm-release.yaml
   - ./http-route.yaml
   - ./operator-oci-repository.yaml
   - ./operator-helm-release.yaml
