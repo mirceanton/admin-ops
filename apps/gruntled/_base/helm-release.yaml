@@ -38,7 +38,7 @@ spec:
           results:
             image: &image
               repository: ghcr.io/mirceanton/gruntled
-              tag: v0.3.1@sha256:4ab80ee24cc374efe8c43be6a6a424c7f7d22764e5005ec6a65c4377aa09948a
+              tag: v0.4.0@sha256:1110b5137cc41eac6a20689154c2752d56bf8dd84c808324156cb72bef971b73
             command: ["mkdir", "-p", "/data/results"]
             securityContext: &securityContext
               allowPrivilegeEscalation: false
