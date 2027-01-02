@@ -1,0 +1,349 @@
+/*
+ * Admin login: a violet half with the realm name, a plain form beside it. Colors come from the brand kit (frame.md).
+ * Loaded after Keycloak's styles.css, without homelab.css. Fonts are served from the parent theme.
+ */
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/Inter-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/Inter-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 900;
+  font-display: swap;
+  src: url("../fonts/Inter-Black.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DejaVu Sans Mono";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/DejaVuSansMono-Bold.woff2") format("woff2");
+}
+
+:root {
+  --ad-side: #a98bff;
+  --ad-ground: #ffffff;
+  --ad-field: #ffffff;
+  --ad-field-line: #0a0a0a;
+  --ad-text: #0a0a0a;
+  --ad-muted: #2b3640;
+  --ad-action: #0a0a0a;
+  --ad-on-action: #ffffff;
+  --ad-focus: #8454fc;
+  --ad-link: #5a2bd0;
+  --ad-danger: #c01c3f;
+  --ad-panel: #efe9ff;
+}
+:root.pf-v5-theme-dark {
+  --ad-side: #8454fc;
+  --ad-ground: #15101f;
+  --ad-field: #0c0913;
+  --ad-field-line: #8f7cc4;
+  --ad-text: #efeaff;
+  --ad-muted: #c3b8de;
+  --ad-action: #c4b1ff;
+  --ad-on-action: #0a0a0a;
+  --ad-focus: #c4b1ff;
+  --ad-link: #c4b1ff;
+  --ad-danger: #ff9db0;
+  --ad-panel: #261d3a;
+}
+:root,
+:root.pf-v5-theme-dark {
+  --ad-line: #0a0a0a;
+  --ad-font: "Inter", system-ui, sans-serif;
+  --ad-mono: "DejaVu Sans Mono", ui-monospace, monospace;
+
+  --pf-v5-global--FontFamily--text: var(--ad-font);
+  --pf-v5-global--FontFamily--heading: var(--ad-font);
+  --pf-v5-global--Color--100: var(--ad-text);
+  --pf-v5-global--Color--200: var(--ad-muted);
+  --pf-v5-global--BorderColor--100: var(--ad-field-line);
+  --pf-v5-global--link--Color: var(--ad-link);
+  --pf-v5-global--link--Color--hover: var(--ad-link);
+}
+
+.login-pf body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  background: var(--ad-ground);
+  color: var(--ad-text);
+  font-family: var(--ad-font);
+}
+.pf-v5-c-login {
+  display: block;
+  padding: 0;
+  background: none;
+}
+.pf-v5-c-login__container {
+  display: grid;
+  grid-template: minmax(100vh, auto) / 1fr 1fr;
+  grid-template: minmax(100dvh, auto) / 1fr 1fr;
+  gap: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Violet half. It stays in view when the form is longer than the screen. */
+.pf-v5-c-login__header {
+  position: sticky;
+  top: 0;
+  grid-area: auto;
+  display: flex;
+  align-items: flex-end;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ad-side) radial-gradient(circle, rgb(10 10 10 / 0.13) 2px, transparent 2.5px) 0 0 / 40px 40px;
+  border-right: 5px solid var(--ad-line);
+}
+#kc-header-wrapper {
+  margin: 0;
+  padding: 0 0 0.13em 0.08em;
+  color: #0a0a0a !important;
+  font: 900 min(16.3vw, 46vh) / 0.72 var(--ad-font);
+  letter-spacing: -0.07em;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
+/* Form half */
+.pf-v5-c-login__main {
+  grid-area: auto;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 470px;
+  margin: 0;
+  padding: 40px;
+  background: none;
+  box-shadow: none;
+  color: var(--ad-text);
+}
+.pf-v5-c-login__main-header {
+  padding: 0;
+  border: 0;
+}
+.pf-v5-c-login__main-body {
+  padding: 30px 0 0;
+}
+#kc-page-title {
+  color: var(--ad-text);
+  font: 900 46px / 1.05 var(--ad-font);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+/* Fields */
+.pf-v5-c-form {
+  --pf-v5-c-form--GridGap: 20px;
+}
+.pf-v5-c-form__label-text {
+  color: var(--ad-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.pf-v5-c-form-control,
+.pf-v5-c-input-group {
+  background: var(--ad-field);
+  border: 3px solid var(--ad-field-line);
+  border-radius: 0;
+}
+.pf-v5-c-form-control {
+  overflow: hidden;
+}
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after,
+.pf-v5-c-button::after {
+  border: 0 !important;
+}
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  min-height: 46px;
+  padding: 10px 14px;
+  background-color: var(--ad-field);
+  color: var(--ad-text);
+  font-size: 16px; /* smaller makes iOS zoom in on focus */
+  outline: 0;
+}
+.pf-v5-c-form-control > input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ad-text);
+  box-shadow: inset 0 0 0 100px var(--ad-field);
+}
+.pf-v5-c-input-group .pf-v5-c-form-control {
+  border: 0;
+}
+.pf-v5-c-form-control:focus-within,
+.pf-v5-c-input-group:has(input:focus) {
+  outline: 3px solid var(--ad-focus);
+  outline-offset: 2px;
+}
+.pf-v5-c-input-group .pf-v5-c-form-control:focus-within {
+  outline: 0;
+}
+.pf-v5-c-form-control.pf-m-error,
+.pf-v5-c-input-group:has(.pf-m-error) {
+  border-color: var(--ad-danger);
+}
+.pf-v5-c-form-control__icon.pf-m-status,
+.pf-v5-c-form__label-required {
+  color: var(--ad-danger);
+}
+.pf-v5-c-button.pf-m-control {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  background: none;
+  color: var(--ad-muted);
+}
+.pf-v5-c-button.pf-m-control:hover {
+  color: var(--ad-text);
+}
+.pf-v5-c-form__helper-text:not(:has(label, .pf-m-error)) {
+  display: none;
+}
+.pf-v5-c-helper-text__item-text.pf-m-error {
+  color: var(--ad-danger);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Checkboxes */
+.pf-v5-c-check {
+  align-items: center;
+  min-height: 24px;
+  cursor: pointer;
+}
+.pf-v5-c-check__label {
+  color: var(--ad-text);
+  font-size: 15px;
+}
+.pf-v5-c-check__input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: var(--ad-field);
+  border: 3px solid var(--ad-field-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.pf-v5-c-check__input:checked {
+  background: var(--ad-action);
+  border-color: var(--ad-action);
+}
+.pf-v5-c-check__input:checked::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  margin-top: -3px;
+  border: solid var(--ad-on-action);
+  border-width: 0 3px 3px 0;
+  rotate: 45deg;
+}
+
+/* Buttons */
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary) {
+  min-height: 58px;
+  padding: 10px 18px;
+  background: none;
+  border: 3px solid var(--ad-action);
+  border-radius: 0;
+  color: var(--ad-text);
+  font: 900 18px / 1.2 var(--ad-font);
+}
+.pf-v5-c-button.pf-m-primary {
+  background: var(--ad-action);
+  color: var(--ad-on-action);
+}
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary):is(:hover, :active) {
+  background: #a98bff;
+  border-color: #a98bff;
+  color: #0a0a0a;
+}
+.pf-v5-c-form__actions {
+  gap: 14px;
+}
+:is(a, button, .pf-v5-c-button, .pf-v5-c-check__input):focus-visible {
+  outline: 3px solid var(--ad-focus);
+  outline-offset: 3px;
+}
+
+/* Messages */
+.pf-v5-c-alert {
+  background: var(--ad-panel);
+  border: 0;
+  border-left: 6px solid var(--ad-focus);
+  border-radius: 0;
+  box-shadow: none;
+}
+.pf-v5-c-alert.pf-m-danger {
+  border-color: var(--ad-danger);
+}
+.pf-v5-c-alert.pf-m-warning {
+  border-color: #ffbd2e;
+}
+.pf-v5-c-alert.pf-m-success {
+  border-color: #27c93f;
+}
+.pf-v5-c-alert__icon,
+.pf-v5-c-alert__title {
+  color: var(--ad-text);
+}
+.pf-v5-c-alert__title {
+  font-weight: 700;
+}
+
+/* The app being signed in to */
+.pf-v5-c-login__main-footer:empty {
+  display: none;
+}
+.hl-prompt {
+  max-width: none;
+  margin: 28px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.hl-prompt::before {
+  content: "\2192\a0" / "";
+}
+
+/* Stacked on narrow screens */
+@media (max-width: 860px) {
+  .pf-v5-c-login__container {
+    grid-template: auto auto / minmax(0, 1fr);
+  }
+  .pf-v5-c-login__header {
+    position: static;
+    height: 190px;
+    border-right: 0;
+    border-bottom: 5px solid var(--ad-line);
+  }
+  #kc-header-wrapper {
+    font-size: min(34vw, 190px);
+  }
+  .pf-v5-c-login__main {
+    padding: 32px 22px;
+  }
+  #kc-page-title {
+    font-size: 36px;
+  }
+}
