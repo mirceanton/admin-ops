@@ -13,3 +13,23 @@ resources:
   - ./user.yaml
   - ./home-operator.yaml
   - ./kubernetes.yaml
+
+configMapGenerator:
+  - name: keycloak-theme-homelab
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        #? the theme's templates have their own ${} placeholders
+        kustomize.toolkit.fluxcd.io/substitute: disabled
+    files:
+      - theme/login/theme.properties
+      - theme/login/footer.ftl
+      - theme/login/messages/messages_en.properties
+      - theme/login/resources/css/homelab.css
+      - theme/login/resources/fonts/DejaVuSansMono-Bold.woff2
+      - theme/login/resources/fonts/Inter-Black.woff2
+      - theme/login/resources/fonts/Inter-Bold.woff2
+      - theme/login/resources/fonts/Inter-Regular.woff2
+      - theme/login/resources/img/favicon.ico
+      - theme/login/resources/img/paper-dark.svg
+      - theme/login/resources/img/paper.svg

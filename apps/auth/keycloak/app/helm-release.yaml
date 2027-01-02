@@ -21,3 +21,25 @@ spec:
     resources:
       requests: { cpu: 100m, memory: 512Mi }
       limits: { memory: 2Gi }
+    podAnnotations:
+      #? Keycloak caches themes in memory, so a theme change needs a restart
+      configmap.reloader.stakater.com/reload: keycloak-theme-homelab
+    #? Login theme for the Homelab realm, which selects it with loginTheme in home-ops
+    extraVolumes:
+      - name: theme-homelab
+        configMap:
+          name: keycloak-theme-homelab
+          items:
+            - { key: theme.properties, path: login/theme.properties }
+            - { key: footer.ftl, path: login/footer.ftl }
+            - { key: messages_en.properties, path: login/messages/messages_en.properties }
+            - { key: homelab.css, path: login/resources/css/homelab.css }
+            - { key: DejaVuSansMono-Bold.woff2, path: login/resources/fonts/DejaVuSansMono-Bold.woff2 }
+            - { key: Inter-Black.woff2, path: login/resources/fonts/Inter-Black.woff2 }
+            - { key: Inter-Bold.woff2, path: login/resources/fonts/Inter-Bold.woff2 }
+            - { key: Inter-Regular.woff2, path: login/resources/fonts/Inter-Regular.woff2 }
+            - { key: favicon.ico, path: login/resources/img/favicon.ico }
+            - { key: paper-dark.svg, path: login/resources/img/paper-dark.svg }
+            - { key: paper.svg, path: login/resources/img/paper.svg }
+    extraVolumeMounts:
+      - { name: theme-homelab, mountPath: /opt/keycloak/themes/homelab, readOnly: true }

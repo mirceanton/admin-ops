@@ -1,0 +1,430 @@
+/*
+ * Homelab login. Tokens come from the brand kit (frame.md), as on links.mirceanton.com:
+ * Sky ground with a dot grid, thick outlines, hard shadows, Inter Black, one amber accent.
+ * Loaded after Keycloak's styles.css.
+ */
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/Inter-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/Inter-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 900;
+  font-display: swap;
+  src: url("../fonts/Inter-Black.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DejaVu Sans Mono";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/DejaVuSansMono-Bold.woff2") format("woff2");
+}
+
+:root {
+  --hl-ground: #5bcffa;
+  --hl-dot: #54c0e8;
+  --hl-paper: url("../img/paper.svg");
+  --hl-surface: #ffffff;
+  --hl-field: #ffffff;
+  --hl-field-line: #0a0a0a;
+  --hl-text: #0a0a0a;
+  --hl-muted: #2b3640;
+  --hl-line: #0a0a0a;
+  --hl-shadow: #0a0a0a;
+  --hl-link: #1a5fb4;
+  --hl-focus: #2678e0;
+  --hl-danger: #c01c3f;
+  --hl-danger-bg: #ffd9e1;
+  --hl-warn-bg: #fff0b3;
+  --hl-good-bg: #d5f7ee;
+  --hl-info-bg: #ddebff;
+  --hl-amber: #ffd84d;
+  --hl-mint: #7df0dc;
+  --hl-font: "Inter", system-ui, sans-serif;
+  --hl-mono: "DejaVu Sans Mono", ui-monospace, monospace;
+}
+
+/* Ink ground. Black shadows vanish on it, so the fill separates the card. */
+:root.pf-v5-theme-dark {
+  --hl-ground: #0f1a24;
+  --hl-dot: #1e2e3c;
+  --hl-paper: url("../img/paper-dark.svg");
+  --hl-surface: #1e2e3c;
+  --hl-field: #0f1a24;
+  --hl-field-line: #7f93a5;
+  --hl-text: #e8eef3;
+  --hl-muted: #b4c2ce;
+  --hl-line: #070c11;
+  --hl-shadow: #070c11;
+  --hl-link: #5bcffa;
+  --hl-focus: #5bcffa;
+  --hl-danger: #ff9db0;
+  --hl-danger-bg: #4a1e28;
+  --hl-warn-bg: #3f3714;
+  --hl-good-bg: #163e39;
+  --hl-info-bg: #1c3550;
+}
+
+/* PatternFly tokens, so pages without rules of their own below still match */
+:root,
+:root.pf-v5-theme-dark {
+  --pf-v5-global--FontFamily--text: var(--hl-font);
+  --pf-v5-global--FontFamily--heading: var(--hl-font);
+  --pf-v5-global--Color--100: var(--hl-text);
+  --pf-v5-global--Color--200: var(--hl-muted);
+  --pf-v5-global--link--Color: var(--hl-link);
+  --pf-v5-global--link--Color--hover: var(--hl-link);
+}
+
+/* Ground */
+.login-pf body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  background-color: var(--hl-ground);
+  background-image: var(--hl-paper), radial-gradient(circle at center, var(--hl-dot) 2px, transparent 2.5px);
+  background-position: 0 0;
+  background-repeat: repeat;
+  background-size:
+    480px 480px,
+    60px 60px;
+  background-attachment: scroll;
+  color: var(--hl-text);
+  font-family: var(--hl-font);
+}
+
+.pf-v5-c-login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 24px 44px;
+  background: none;
+}
+.pf-v5-c-login__container {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Realm name: die-cut sticker (white border, black outline, soft shadow) */
+.pf-v5-c-login__header {
+  margin: 0 0 36px;
+  padding: 0;
+  text-align: center;
+}
+#kc-header-wrapper {
+  display: inline-block;
+  max-width: 100%;
+  color: #0a0a0a !important;
+  font: 900 clamp(46px, 13vw, 64px) / 1 var(--hl-font);
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+  overflow-wrap: anywhere;
+  rotate: -2deg;
+  /* Two rings of copies, white then black, so the cut follows the letters with round corners */
+  text-shadow:
+    5px 0 0 #fff,
+    4.6px 1.9px 0 #fff,
+    3.5px 3.5px 0 #fff,
+    1.9px 4.6px 0 #fff,
+    0 5px 0 #fff,
+    -1.9px 4.6px 0 #fff,
+    -3.5px 3.5px 0 #fff,
+    -4.6px 1.9px 0 #fff,
+    -5px 0 0 #fff,
+    -4.6px -1.9px 0 #fff,
+    -3.5px -3.5px 0 #fff,
+    -1.9px -4.6px 0 #fff,
+    0 -5px 0 #fff,
+    1.9px -4.6px 0 #fff,
+    3.5px -3.5px 0 #fff,
+    4.6px -1.9px 0 #fff,
+    8px 0 0 #0a0a0a,
+    7.4px 3.1px 0 #0a0a0a,
+    5.7px 5.7px 0 #0a0a0a,
+    3.1px 7.4px 0 #0a0a0a,
+    0 8px 0 #0a0a0a,
+    -3.1px 7.4px 0 #0a0a0a,
+    -5.7px 5.7px 0 #0a0a0a,
+    -7.4px 3.1px 0 #0a0a0a,
+    -8px 0 0 #0a0a0a,
+    -7.4px -3.1px 0 #0a0a0a,
+    -5.7px -5.7px 0 #0a0a0a,
+    -3.1px -7.4px 0 #0a0a0a,
+    0 -8px 0 #0a0a0a,
+    3.1px -7.4px 0 #0a0a0a,
+    5.7px -5.7px 0 #0a0a0a,
+    7.4px -3.1px 0 #0a0a0a,
+    12px 12px 3px rgb(10 10 10 / 0.7);
+}
+
+/* Card */
+.pf-v5-c-login__main {
+  margin: 0;
+  overflow: hidden;
+  background: var(--hl-surface);
+  border: 5px solid var(--hl-line);
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 var(--hl-shadow);
+  color: var(--hl-text);
+}
+.pf-v5-c-login__main-header {
+  padding: 28px 28px 0;
+  border-top: 0;
+}
+.pf-v5-c-login__main-body {
+  padding: 22px 28px 30px;
+}
+#kc-page-title {
+  color: var(--hl-text);
+  font: 900 30px / 1.15 var(--hl-font);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* Fields */
+.pf-v5-c-form {
+  --pf-v5-c-form--GridGap: 20px;
+}
+.pf-v5-c-form__label-text {
+  color: var(--hl-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--before--BorderWidth: 0;
+  --pf-v5-c-form-control--after--BorderWidth: 0;
+  overflow: hidden;
+  background: var(--hl-field);
+  border: 3px solid var(--hl-field-line);
+  border-radius: 10px;
+}
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  border: 0 !important;
+}
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  min-height: 46px;
+  padding: 10px 14px;
+  background-color: var(--hl-field);
+  color: var(--hl-text);
+  font-size: 16px; /* smaller makes iOS zoom in on focus */
+  outline: 0;
+}
+.pf-v5-c-form-control:focus-within {
+  outline: 3px solid var(--hl-focus);
+  outline-offset: 2px;
+}
+.pf-v5-c-form-control.pf-m-error {
+  border-color: var(--hl-danger);
+}
+.pf-v5-c-form-control > input:-webkit-autofill {
+  -webkit-text-fill-color: var(--hl-text);
+  box-shadow: inset 0 0 0 100px var(--hl-field);
+}
+
+/* Field and its button (show password, restart login) read as one box */
+.pf-v5-c-input-group {
+  background: var(--hl-field);
+  border: 3px solid var(--hl-field-line);
+  border-radius: 10px;
+}
+.pf-v5-c-input-group .pf-v5-c-form-control {
+  border: 0;
+  border-radius: 7px;
+}
+.pf-v5-c-input-group .pf-v5-c-form-control:focus-within {
+  outline: 0;
+}
+.pf-v5-c-input-group:has(input:focus) {
+  outline: 3px solid var(--hl-focus);
+  outline-offset: 2px;
+}
+.pf-v5-c-input-group:has(.pf-m-error) {
+  border-color: var(--hl-danger);
+}
+.pf-v5-c-button.pf-m-control {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border-radius: 7px;
+  color: var(--hl-muted);
+}
+.pf-v5-c-button.pf-m-control::after {
+  border: 0;
+}
+.pf-v5-c-button.pf-m-control:hover {
+  color: var(--hl-text);
+}
+
+.pf-v5-c-form__helper-text {
+  margin-top: 12px;
+}
+.pf-v5-c-helper-text__item-text.pf-m-error {
+  color: var(--hl-danger);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Remember me */
+.pf-v5-c-check {
+  align-items: center;
+  min-height: 24px;
+  cursor: pointer;
+}
+.pf-v5-c-check__label {
+  color: var(--hl-text);
+  font-size: 15px;
+}
+.pf-v5-c-check__input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: var(--hl-field);
+  border: 3px solid var(--hl-field-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pf-v5-c-check__input:checked {
+  background: var(--hl-amber);
+  border-color: var(--hl-line);
+}
+.pf-v5-c-check__input:checked::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  margin-top: -3px;
+  border: solid #0a0a0a;
+  border-width: 0 3px 3px 0;
+  rotate: 45deg;
+}
+
+/* Buttons press down into their shadow */
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary) {
+  min-height: 52px;
+  padding: 10px 18px;
+  background: var(--hl-surface);
+  border: 4px solid var(--hl-line);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--hl-shadow);
+  color: var(--hl-text);
+  font: 900 18px / 1.2 var(--hl-font);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary)::after {
+  border: 0;
+}
+.pf-v5-c-button.pf-m-primary {
+  background: var(--hl-amber);
+  color: #0a0a0a;
+}
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary):is(:active, :disabled) {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--hl-shadow);
+}
+@media (hover: hover) {
+  .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary):hover {
+    transform: translate(5px, 5px);
+    box-shadow: 0 0 0 var(--hl-shadow);
+  }
+}
+.pf-v5-c-form__actions {
+  gap: 16px;
+  padding-right: 5px; /* room for the shadow */
+}
+
+:is(a, button, .pf-v5-c-button, .pf-v5-c-check__input):focus-visible {
+  outline: 3px solid var(--hl-focus);
+  outline-offset: 3px;
+}
+
+/* Messages */
+.pf-v5-c-alert {
+  background: var(--hl-info-bg);
+  border: 3px solid var(--hl-line);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.pf-v5-c-alert.pf-m-danger {
+  background: var(--hl-danger-bg);
+}
+.pf-v5-c-alert.pf-m-warning {
+  background: var(--hl-warn-bg);
+}
+.pf-v5-c-alert.pf-m-success {
+  background: var(--hl-good-bg);
+}
+.pf-v5-c-alert__icon,
+.pf-v5-c-alert__title {
+  color: var(--hl-text);
+}
+.pf-v5-c-alert__title {
+  font-weight: 700;
+}
+
+/* The app being signed in to, as a terminal line along the bottom of the card */
+.pf-v5-c-login__main-footer:empty {
+  display: none;
+}
+.hl-prompt {
+  margin: 0;
+  padding: 14px 28px;
+  background: #0f1a24;
+  color: #d7e0e8;
+  font: 700 14px / 1.5 var(--hl-mono);
+  overflow-wrap: anywhere;
+}
+.hl-prompt::before {
+  content: "> " / "";
+  color: var(--hl-mint);
+}
+.hl-prompt::after {
+  content: "" / "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1.15em;
+  margin-left: 0.35em;
+  background: var(--hl-mint);
+  vertical-align: text-bottom;
+}
+
+@media (max-width: 480px) {
+  .pf-v5-c-login {
+    padding: 28px 16px 36px;
+  }
+  .pf-v5-c-login__main-header {
+    padding: 24px 20px 0;
+  }
+  .pf-v5-c-login__main-body {
+    padding: 20px 20px 26px;
+  }
+  .hl-prompt {
+    padding-inline: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary) {
+    transition: none;
+  }
+}
