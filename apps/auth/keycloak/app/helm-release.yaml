@@ -23,7 +23,7 @@ spec:
       limits: { memory: 2Gi }
     podAnnotations:
       #? Keycloak caches themes in memory, so a theme change needs a restart
-      configmap.reloader.stakater.com/reload: keycloak-theme-homelab,keycloak-theme-admin
+      configmap.reloader.stakater.com/reload: keycloak-theme-homelab,keycloak-theme-admin,keycloak-theme-public
     #? Login theme for the Homelab realm, which selects it with loginTheme in home-ops
     extraVolumes:
       - name: theme-homelab
@@ -46,6 +46,16 @@ spec:
           items:
             - { key: theme.properties, path: login/theme.properties }
             - { key: admin.css, path: login/resources/css/admin.css }
+      #? Login theme for the public realm, built on top of the homelab theme
+      - name: theme-public
+        configMap:
+          name: keycloak-theme-public
+          items:
+            - { key: theme.properties, path: login/theme.properties }
+            - { key: public.css, path: login/resources/css/public.css }
+            - { key: paper-dark.svg, path: login/resources/img/paper-dark.svg }
+            - { key: paper.svg, path: login/resources/img/paper.svg }
     extraVolumeMounts:
       - { name: theme-homelab, mountPath: /opt/keycloak/themes/homelab, readOnly: true }
       - { name: theme-admin, mountPath: /opt/keycloak/themes/admin, readOnly: true }
+      - { name: theme-public, mountPath: /opt/keycloak/themes/public, readOnly: true }
