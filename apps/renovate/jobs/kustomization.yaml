@@ -5,7 +5,7 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./github-access-token.yaml
-  - ./dragonfly.yaml
+  - ./dragonfly.helm-release.yaml
   - ./renovate-job.yaml
   - ./renovate-cache-pvc.yaml
   - ./renovate-cache-purge.yaml
