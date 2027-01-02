@@ -12,17 +12,10 @@ spec:
   wait: true
   targetNamespace: garage
   path: ./apps/garage/garage/ui
-  components:
-    - ../../../../components/keycloak-client/
-    - ../../../../components/oidc/
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  postBuild:
-    substitute:
-      APP: garage
-      OIDC_ROUTE: garage-ui
   dependsOn:
     - name: garage
     - name: keycloak

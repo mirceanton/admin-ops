@@ -1,0 +1,48 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.mirceanton.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: garage-keycloak
+spec:
+  interval: 10m
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/mirceanton/helm-charts/keycloak-client
+      ref:
+        tag: 0.3.0
+      layerSelector:
+        mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+        operation: copy
+  driftDetection:
+    mode: enabled
+
+  values:
+    nameOverride: garage
+    app:
+      domain: admin.mirceanton.com
+    keycloak:
+      clusterRealm: admin
+      realm: admin
+      url: https://auth.admin.mirceanton.com
+    client:
+      #? null leaves a field out, so that the operator doesn't manage it
+      name: null
+      description: null
+      homeUrl: null
+      webOrigins: null
+      defaultScopes: null
+      directAccessGrants: false
+      serviceAccount: false
+      secret:
+        name: garage-oidc
+    dashboard:
+      enabled: null
+    gateway:
+      enabled: true
+      #? anyone in the admin realm may log in
+      requireRole: false
+      route:
+        name: garage-ui
+      tlsPolicyName: garage-keycloak
