@@ -11,9 +11,6 @@ spec:
   targetNamespace: gruntled
 
   path: ./apps/gruntled/truenas-terraform/app
-  components:
-    - ../../../../components/keycloak-client/
-    - ../../../../components/oidc/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -27,9 +24,6 @@ spec:
       #? Rotates the API key of the TrueNAS MCP server once it is due. Drift is checked half an hour later.
       APPLY_SCHEDULE: 14 */8 * * *
       DRIFT_SCHEDULE: 44 */8 * * *
-      OIDC_CLIENT_ID: gruntled-truenas-terraform
-      OIDC_HOST: gruntled.admin.mirceanton.com
-      OIDC_PATH: /truenas-terraform
 
   dependsOn:
     - name: external-secrets-operator-cluster-secret-store

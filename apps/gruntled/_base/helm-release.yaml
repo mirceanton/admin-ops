@@ -78,7 +78,7 @@ spec:
                 memory: 512Mi
             securityContext: *securityContext
 
-          #? Has no login of its own, see the oidc component.
+          #? Has no login of its own, see keycloak-client.helm-release.yaml.
           ui:
             image: *image
             args: ["ui"]

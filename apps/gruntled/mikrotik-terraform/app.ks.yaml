@@ -11,9 +11,6 @@ spec:
   targetNamespace: gruntled
 
   path: ./apps/gruntled/mikrotik-terraform/app
-  components:
-    - ../../../../components/keycloak-client/
-    - ../../../../components/oidc/
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -25,9 +22,6 @@ spec:
       INFRA_PATHS: root.hcl,infrastructure/**,modules/**
       APPLY_ON_PUSH: "true"
       DRIFT_SCHEDULE: 24 */8 * * *
-      OIDC_CLIENT_ID: gruntled-mikrotik-terraform
-      OIDC_HOST: gruntled.admin.mirceanton.com
-      OIDC_PATH: /mikrotik-terraform
 
   dependsOn:
     - name: external-secrets-operator-cluster-secret-store
