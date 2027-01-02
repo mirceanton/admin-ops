@@ -11,17 +11,10 @@ spec:
   targetNamespace: monitoring-system
 
   path: ./apps/monitoring-system/hermano/app
-  components:
-    - ../../../../components/keycloak-client/
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-
-  postBuild:
-    substitute:
-      APP: hermano
-      OIDC_REDIRECT_URL: https://hermano.admin.mirceanton.com/auth/callback
 
   #? Not on cli-proxy-api: Hermano also tracks alerts without an LLM.
   dependsOn:
