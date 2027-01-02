@@ -1,0 +1,430 @@
+/*
+ * Public login. Tokens come from the brand kit (frame.md), as on links.mirceanton.com:
+ * Sky ground with a dot grid, thick outlines, hard shadows, Inter Black, one amber accent.
+ * Loaded after Keycloak's styles.css, without homelab.css. Fonts are served from the parent theme.
+ */
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/Inter-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/Inter-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 900;
+  font-display: swap;
+  src: url("../fonts/Inter-Black.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DejaVu Sans Mono";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/DejaVuSansMono-Bold.woff2") format("woff2");
+}
+
+:root {
+  --pb-ground: #5bcffa;
+  --pb-dot: #54c0e8;
+  --pb-paper: url("../img/paper.svg");
+  --pb-surface: #ffffff;
+  --pb-field: #ffffff;
+  --pb-field-line: #0a0a0a;
+  --pb-text: #0a0a0a;
+  --pb-muted: #2b3640;
+  --pb-line: #0a0a0a;
+  --pb-shadow: #0a0a0a;
+  --pb-link: #1a5fb4;
+  --pb-focus: #2678e0;
+  --pb-danger: #c01c3f;
+  --pb-danger-bg: #ffd9e1;
+  --pb-warn-bg: #fff0b3;
+  --pb-good-bg: #d5f7ee;
+  --pb-info-bg: #ddebff;
+  --pb-amber: #ffd84d;
+  --pb-mint: #7df0dc;
+  --pb-font: "Inter", system-ui, sans-serif;
+  --pb-mono: "DejaVu Sans Mono", ui-monospace, monospace;
+}
+
+/* Ink ground. Black shadows vanish on it, so the fill separates the card. */
+:root.pf-v5-theme-dark {
+  --pb-ground: #0f1a24;
+  --pb-dot: #1e2e3c;
+  --pb-paper: url("../img/paper-dark.svg");
+  --pb-surface: #1e2e3c;
+  --pb-field: #0f1a24;
+  --pb-field-line: #7f93a5;
+  --pb-text: #e8eef3;
+  --pb-muted: #b4c2ce;
+  --pb-line: #070c11;
+  --pb-shadow: #070c11;
+  --pb-link: #5bcffa;
+  --pb-focus: #5bcffa;
+  --pb-danger: #ff9db0;
+  --pb-danger-bg: #4a1e28;
+  --pb-warn-bg: #3f3714;
+  --pb-good-bg: #163e39;
+  --pb-info-bg: #1c3550;
+}
+
+/* PatternFly tokens, so pages without rules of their own below still match */
+:root,
+:root.pf-v5-theme-dark {
+  --pf-v5-global--FontFamily--text: var(--pb-font);
+  --pf-v5-global--FontFamily--heading: var(--pb-font);
+  --pf-v5-global--Color--100: var(--pb-text);
+  --pf-v5-global--Color--200: var(--pb-muted);
+  --pf-v5-global--link--Color: var(--pb-link);
+  --pf-v5-global--link--Color--hover: var(--pb-link);
+}
+
+/* Ground */
+.login-pf body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  background-color: var(--pb-ground);
+  background-image: var(--pb-paper), radial-gradient(circle at center, var(--pb-dot) 2px, transparent 2.5px);
+  background-position: 0 0;
+  background-repeat: repeat;
+  background-size:
+    480px 480px,
+    60px 60px;
+  background-attachment: scroll;
+  color: var(--pb-text);
+  font-family: var(--pb-font);
+}
+
+.pf-v5-c-login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 24px 44px;
+  background: none;
+}
+.pf-v5-c-login__container {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Realm name: die-cut sticker (white border, black outline, soft shadow) */
+.pf-v5-c-login__header {
+  margin: 0 0 36px;
+  padding: 0;
+  text-align: center;
+}
+#kc-header-wrapper {
+  display: inline-block;
+  max-width: 100%;
+  color: #0a0a0a !important;
+  font: 900 clamp(46px, 13vw, 64px) / 1 var(--pb-font);
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+  overflow-wrap: anywhere;
+  rotate: -2deg;
+  /* Two rings of copies, white then black, so the cut follows the letters with round corners */
+  text-shadow:
+    5px 0 0 #fff,
+    4.6px 1.9px 0 #fff,
+    3.5px 3.5px 0 #fff,
+    1.9px 4.6px 0 #fff,
+    0 5px 0 #fff,
+    -1.9px 4.6px 0 #fff,
+    -3.5px 3.5px 0 #fff,
+    -4.6px 1.9px 0 #fff,
+    -5px 0 0 #fff,
+    -4.6px -1.9px 0 #fff,
+    -3.5px -3.5px 0 #fff,
+    -1.9px -4.6px 0 #fff,
+    0 -5px 0 #fff,
+    1.9px -4.6px 0 #fff,
+    3.5px -3.5px 0 #fff,
+    4.6px -1.9px 0 #fff,
+    8px 0 0 #0a0a0a,
+    7.4px 3.1px 0 #0a0a0a,
+    5.7px 5.7px 0 #0a0a0a,
+    3.1px 7.4px 0 #0a0a0a,
+    0 8px 0 #0a0a0a,
+    -3.1px 7.4px 0 #0a0a0a,
+    -5.7px 5.7px 0 #0a0a0a,
+    -7.4px 3.1px 0 #0a0a0a,
+    -8px 0 0 #0a0a0a,
+    -7.4px -3.1px 0 #0a0a0a,
+    -5.7px -5.7px 0 #0a0a0a,
+    -3.1px -7.4px 0 #0a0a0a,
+    0 -8px 0 #0a0a0a,
+    3.1px -7.4px 0 #0a0a0a,
+    5.7px -5.7px 0 #0a0a0a,
+    7.4px -3.1px 0 #0a0a0a,
+    12px 12px 3px rgb(10 10 10 / 0.7);
+}
+
+/* Card */
+.pf-v5-c-login__main {
+  margin: 0;
+  overflow: hidden;
+  background: var(--pb-surface);
+  border: 5px solid var(--pb-line);
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 var(--pb-shadow);
+  color: var(--pb-text);
+}
+.pf-v5-c-login__main-header {
+  padding: 28px 28px 0;
+  border-top: 0;
+}
+.pf-v5-c-login__main-body {
+  padding: 22px 28px 30px;
+}
+#kc-page-title {
+  color: var(--pb-text);
+  font: 900 30px / 1.15 var(--pb-font);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* Fields */
+.pf-v5-c-form {
+  --pf-v5-c-form--GridGap: 20px;
+}
+.pf-v5-c-form__label-text {
+  color: var(--pb-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--before--BorderWidth: 0;
+  --pf-v5-c-form-control--after--BorderWidth: 0;
+  overflow: hidden;
+  background: var(--pb-field);
+  border: 3px solid var(--pb-field-line);
+  border-radius: 10px;
+}
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  border: 0 !important;
+}
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  min-height: 46px;
+  padding: 10px 14px;
+  background-color: var(--pb-field);
+  color: var(--pb-text);
+  font-size: 16px; /* smaller makes iOS zoom in on focus */
+  outline: 0;
+}
+.pf-v5-c-form-control:focus-within {
+  outline: 3px solid var(--pb-focus);
+  outline-offset: 2px;
+}
+.pf-v5-c-form-control.pf-m-error {
+  border-color: var(--pb-danger);
+}
+.pf-v5-c-form-control > input:-webkit-autofill {
+  -webkit-text-fill-color: var(--pb-text);
+  box-shadow: inset 0 0 0 100px var(--pb-field);
+}
+
+/* Field and its button (show password, restart login) read as one box */
+.pf-v5-c-input-group {
+  background: var(--pb-field);
+  border: 3px solid var(--pb-field-line);
+  border-radius: 10px;
+}
+.pf-v5-c-input-group .pf-v5-c-form-control {
+  border: 0;
+  border-radius: 7px;
+}
+.pf-v5-c-input-group .pf-v5-c-form-control:focus-within {
+  outline: 0;
+}
+.pf-v5-c-input-group:has(input:focus) {
+  outline: 3px solid var(--pb-focus);
+  outline-offset: 2px;
+}
+.pf-v5-c-input-group:has(.pf-m-error) {
+  border-color: var(--pb-danger);
+}
+.pf-v5-c-button.pf-m-control {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border-radius: 7px;
+  color: var(--pb-muted);
+}
+.pf-v5-c-button.pf-m-control::after {
+  border: 0;
+}
+.pf-v5-c-button.pf-m-control:hover {
+  color: var(--pb-text);
+}
+
+.pf-v5-c-form__helper-text {
+  margin-top: 12px;
+}
+.pf-v5-c-helper-text__item-text.pf-m-error {
+  color: var(--pb-danger);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Remember me */
+.pf-v5-c-check {
+  align-items: center;
+  min-height: 24px;
+  cursor: pointer;
+}
+.pf-v5-c-check__label {
+  color: var(--pb-text);
+  font-size: 15px;
+}
+.pf-v5-c-check__input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: var(--pb-field);
+  border: 3px solid var(--pb-field-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pf-v5-c-check__input:checked {
+  background: var(--pb-amber);
+  border-color: var(--pb-line);
+}
+.pf-v5-c-check__input:checked::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  margin-top: -3px;
+  border: solid #0a0a0a;
+  border-width: 0 3px 3px 0;
+  rotate: 45deg;
+}
+
+/* Buttons press down into their shadow */
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary) {
+  min-height: 52px;
+  padding: 10px 18px;
+  background: var(--pb-surface);
+  border: 4px solid var(--pb-line);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--pb-shadow);
+  color: var(--pb-text);
+  font: 900 18px / 1.2 var(--pb-font);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary)::after {
+  border: 0;
+}
+.pf-v5-c-button.pf-m-primary {
+  background: var(--pb-amber);
+  color: #0a0a0a;
+}
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary):is(:active, :disabled) {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--pb-shadow);
+}
+@media (hover: hover) {
+  .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary):hover {
+    transform: translate(5px, 5px);
+    box-shadow: 0 0 0 var(--pb-shadow);
+  }
+}
+.pf-v5-c-form__actions {
+  gap: 16px;
+  padding-right: 5px; /* room for the shadow */
+}
+
+:is(a, button, .pf-v5-c-button, .pf-v5-c-check__input):focus-visible {
+  outline: 3px solid var(--pb-focus);
+  outline-offset: 3px;
+}
+
+/* Messages */
+.pf-v5-c-alert {
+  background: var(--pb-info-bg);
+  border: 3px solid var(--pb-line);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.pf-v5-c-alert.pf-m-danger {
+  background: var(--pb-danger-bg);
+}
+.pf-v5-c-alert.pf-m-warning {
+  background: var(--pb-warn-bg);
+}
+.pf-v5-c-alert.pf-m-success {
+  background: var(--pb-good-bg);
+}
+.pf-v5-c-alert__icon,
+.pf-v5-c-alert__title {
+  color: var(--pb-text);
+}
+.pf-v5-c-alert__title {
+  font-weight: 700;
+}
+
+/* The app being signed in to, as a terminal line along the bottom of the card */
+.pf-v5-c-login__main-footer:empty {
+  display: none;
+}
+.hl-prompt {
+  margin: 0;
+  padding: 14px 28px;
+  background: #0f1a24;
+  color: #d7e0e8;
+  font: 700 14px / 1.5 var(--pb-mono);
+  overflow-wrap: anywhere;
+}
+.hl-prompt::before {
+  content: "> " / "";
+  color: var(--pb-mint);
+}
+.hl-prompt::after {
+  content: "" / "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1.15em;
+  margin-left: 0.35em;
+  background: var(--pb-mint);
+  vertical-align: text-bottom;
+}
+
+@media (max-width: 480px) {
+  .pf-v5-c-login {
+    padding: 28px 16px 36px;
+  }
+  .pf-v5-c-login__main-header {
+    padding: 24px 20px 0;
+  }
+  .pf-v5-c-login__main-body {
+    padding: 20px 20px 26px;
+  }
+  .hl-prompt {
+    padding-inline: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary) {
+    transition: none;
+  }
+}

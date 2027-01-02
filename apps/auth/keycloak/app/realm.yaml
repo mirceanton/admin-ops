@@ -27,3 +27,19 @@ spec:
     loginTheme: admin
     #? Accounts here use generated, rotating credentials, so no reset mail and no SMTP.
     resetPasswordAllowed: false
+---
+#? For apps on the public cluster. It has no users or clients yet, and is only reachable from the internal network.
+apiVersion: keycloak.hostzero.com/v1beta1
+kind: ClusterKeycloakRealm
+metadata:
+  name: public
+spec:
+  clusterInstanceRef: { name: admin }
+  realmName: public
+  definition:
+    realm: public
+    enabled: true
+    loginTheme: public
+    registrationAllowed: false
+    resetPasswordAllowed: false
+    bruteForceProtected: true

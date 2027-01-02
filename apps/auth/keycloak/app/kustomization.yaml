@@ -37,3 +37,11 @@ configMapGenerator:
     files:
       - theme-admin/login/theme.properties
       - theme-admin/login/resources/css/admin.css
+  - name: keycloak-theme-public
+    options:
+      disableNameSuffixHash: true
+    files:
+      - theme-public/login/theme.properties
+      - theme-public/login/resources/css/public.css
+      - theme-public/login/resources/img/paper-dark.svg
+      - theme-public/login/resources/img/paper.svg
